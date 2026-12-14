@@ -90,3 +90,12 @@ Use stable pseudonymous keys and a documented data contract:
 The industry selector changes semantic dimensions throughout the dashboard: department and job-family taxonomy, business-unit names, AI use-case catalogue, operational process labels, skills catalogue, risk register, project service lines and illustrative salary/cost/automation/value-rate assumptions. Core metric definitions and evidence guardrails remain consistent.
 
 The four initial archetypes are IT & Business Services, Manufacturing, Retail & Consumer, and Healthcare. Numeric multipliers and rate ranges are internal synthetic calibration parameters only—not external benchmarks, industry averages or recommended operating targets. Geography and subsector are not yet separately parameterised.
+
+
+## HR function coverage catalogue
+
+The HR function intelligence workspace defines 23 functions and their mandates, core processes, KPI definitions and source-system dependencies. A catalogue entry is not itself a measured KPI. Only Talent Acquisition and HR Operations currently have dedicated synthetic operational datasets; selected workforce, skills and training dimensions provide partial proxies for workforce planning, L&D, mobility, contingent workforce and people analytics. Other functions remain blueprints until authoritative source data, owners, denominators, refresh cadence and access controls are connected.
+
+## Product usage analytics
+
+Dashboard views and workspace views are anonymous browser-level product events, not verified people or employee usage. They are captured only after optional PostHog configuration. Autocapture, person profiles and session replay are disabled. Counts are affected by browser privacy controls and are not backfilled.
