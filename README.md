@@ -12,8 +12,10 @@ This is not a public AI market dashboard. It is an organisational decision-suppo
 4. **HR operations** — HR service volumes, automation coverage, SLA achievement, cycle-time change and capacity released.
 5. **Productivity & economics** — AI use-case portfolio, adoption, time reduction, capacity released, modelled capacity value and run cost.
 6. **Adoption & governance** — user segments, training completion, risk register, human oversight and responsible AI controls.
-7. **Scenario simulator** — adjust AI adoption, productivity realisation, capacity redeployment, reskilling participation and training investment; inspect modelled workforce capacity and investment outcomes.
-9. **Data explorer** — inspect and download every synthetic source dataset as CSV.
+7. **Scenario simulator** — adjust AI adoption, productivity realisation, capacity redeployment, reskilling participation and training investment.
+8. **Workforce transformation** — model role task composition, automation and augmentation potential, role redesign pathways, reskilling cohorts, capability priorities and potential redeployment.
+9. **Business & workforce planning** — inspect synthetic project economics, utilisation, delivery demand, AI productivity, capacity gaps and three-year scenarios.
+10. **Data explorer** — inspect and download every synthetic source dataset as CSV.
 
 ## Demonstration organisation and data
 
