@@ -267,11 +267,11 @@ else:
             st.dataframe(df.head(250),use_container_width=True,hide_index=True)
             st.download_button(f"Download {name}.csv",df.to_csv(index=False).encode("utf-8"),f"{name}.csv","text/csv",key=f"dl_{name}")
     st.markdown("#### Data model and definitions")
-    st.markdown("- **Employee grain:** one row per synthetic employee; role, level, location, compensation, exposure, proficiency and training.
+    st.markdown("""- **Employee grain:** one row per synthetic employee; role, level, location, compensation, exposure, proficiency and training.
 - **Use-case grain:** one row per AI workflow; volume, adoption, time reduction, released capacity, cost and risk.
 - **Recruitment grain:** one row per requisition; sourcing funnel, recruiter, ageing and AI assistance.
 - **HR operations grain:** one row per service process; volume, SLA, cycle time and automation.
-- **Governance grain:** one row per risk; severity, status, ownership and human oversight.")
+- **Governance grain:** one row per risk; severity, status, ownership and human oversight.""")
     st.caption("All records are generated locally from a fixed random seed. No employee data is collected or transmitted.")
 
 st.divider()
