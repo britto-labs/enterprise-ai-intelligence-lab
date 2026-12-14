@@ -31,6 +31,6 @@ def test_enterprise_value_workspace_exposes_evidence_guardrails():
     app = AppTest.from_file("../app.py").run(timeout=90)
     app.radio[0].set_value("Enterprise value realisation").run(timeout=90)
     assert not app.exception, [e.message for e in app.exception]
+    assert any("No initiative in this synthetic model is measured" in item.value for item in app.warning)
     rendered = " ".join([x.value for x in app.markdown])
-    assert "No initiative in this synthetic model is measured" in rendered
-    assert "Finance-validated" in rendered
+    assert "Finance-grade benefit record" in rendered
