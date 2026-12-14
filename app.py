@@ -377,7 +377,7 @@ elif page=="HR operations":
     c1,c2=st.columns(2)
     with c1: st.plotly_chart(px.bar(ops,x="process",y="ai_automation_pct",color="sla_met_pct",title="Automation coverage by HR process"),use_container_width=True)
     with c2: st.plotly_chart(px.scatter(ops,x="monthly_cases",y="hours_released_month",size="monthly_cost_usd",color="process",title="Process volume vs capacity released"),use_container_width=True)
-    st.dataframe(ops,use_container_width=True,hide_index=True,column_config={"cost_per_case_usd":st.column_config.NumberColumn("Cost per case (USD)",format="$%.2f"),"monthly_cost_usd":st.column_config.NumberColumn("Monthly process cost (USD)",format="$%,.0f")})
+    st.dataframe(ops,use_container_width=True,hide_index=True,column_config={"cost_per_case_usd":st.column_config.NumberColumn("Cost per case (USD)",format="$%.2f"),"monthly_cost_usd":st.column_config.NumberColumn("Monthly process cost (USD)",format="$%.0f")})
     explain("Reading HR process charts","The bar chart compares automation coverage and SLA performance. The scatter compares case volume with estimated hours released; bubble size represents process cost.","High-volume processes with low automation and weak SLA may be redesign candidates. A large cost bubble is not proof of savings.","Map the employee journey, remove avoidable contacts, pilot with human escalation and measure quality before scaling.")
 elif page=="Productivity & economics":
     st.subheader("AI portfolio, productivity and economics")
@@ -391,7 +391,7 @@ elif page=="Productivity & economics":
     with c2:
         portfolio_scatter = px.scatter(u,x="adoption_pct",y="hours_released_month",size="annual_ai_cost_usd",color="risk_tier",hover_name="use_case",hover_data={"annual_ai_cost_usd":":$,.0f"},title="Adoption vs capacity released",labels={"annual_ai_cost_usd":"Annual AI run cost (USD)"})
         st.plotly_chart(portfolio_scatter,use_container_width=True)
-    st.dataframe(u,use_container_width=True,hide_index=True,column_config={"annualized_capacity_value_usd":st.column_config.NumberColumn("Annualised capacity value (USD)",format="$%,.0f"),"annual_ai_cost_usd":st.column_config.NumberColumn("Annual AI run cost (USD)",format="$%,.0f")})
+    st.dataframe(u,use_container_width=True,hide_index=True,column_config={"annualized_capacity_value_usd":st.column_config.NumberColumn("Annualised capacity value (USD)",format="$%.0f"),"annual_ai_cost_usd":st.column_config.NumberColumn("Annual AI run cost (USD)",format="$%.0f")})
     explain("Reading the AI portfolio charts","The bar chart ranks use cases by estimated hours released. The scatter compares adoption with released hours; bubble size shows annual cost and colour shows risk.","High adoption with low hours may still improve quality or risk. High hours with low adoption suggests unrealised potential. High-cost, high-risk cases need stronger evidence and controls.","Compare business value, output quality, risk, user experience and cost-to-serve—not hours alone.")
     st.warning("Capacity value is an illustrative model, not booked savings. Finance validation is required before claiming cost reduction or ROI.")
 
@@ -612,7 +612,7 @@ elif page=="Business & workforce planning":
             "indicative_capacity_surplus_fte":round(surplus,1),
         })
     projection=pd.DataFrame(rows)
-    st.dataframe(projection,use_container_width=True,hide_index=True,column_config={"projected_monthly_revenue_usd":st.column_config.NumberColumn("Projected monthly revenue (USD)",format="$%,.0f")})
+    st.dataframe(projection,use_container_width=True,hide_index=True,column_config={"projected_monthly_revenue_usd":st.column_config.NumberColumn("Projected monthly revenue (USD)",format="$%.0f")})
     c1,c2=st.columns(2)
     with c1:
         st.plotly_chart(px.line(projection,x="year",y=["delivery_demand_fte","net_capacity_requirement_fte","current_supply_plus_bench_fte"],markers=True,title="Demand vs available capacity"),use_container_width=True)
@@ -643,11 +643,11 @@ else:
     st.write("Inspect the model’s underlying workforce, operating, financial and AI portfolio datasets. Each table exposes its record grain, definitions and assumptions for review.")
     datasets={"employees":employees,"ai_adoption_trend":trend,"ai_use_cases":usecases,"requisitions":reqs,"hr_operations":hr_ops,"skills_gap":skills,"ai_risk_register":risks,"role_task_architecture":role_tasks,"projects":projects}
     currency_columns = {
-        "employees": {"annual_salary_usd": st.column_config.NumberColumn("Annual salary (USD)", format="$%,.0f")},
-        "ai_adoption_trend": {"modelled_savings_usd": st.column_config.NumberColumn("Modelled value (USD)", format="$%,.0f"), "ai_spend_usd": st.column_config.NumberColumn("AI spend (USD)", format="$%,.0f")},
-        "ai_use_cases": {"annualized_capacity_value_usd": st.column_config.NumberColumn("Annualised capacity value (USD)", format="$%,.0f"), "annual_ai_cost_usd": st.column_config.NumberColumn("Annual AI run cost (USD)", format="$%,.0f")},
+        "employees": {"annual_salary_usd": st.column_config.NumberColumn("Annual salary (USD)", format="$%.0f")},
+        "ai_adoption_trend": {"modelled_savings_usd": st.column_config.NumberColumn("Modelled value (USD)", format="$%.0f"), "ai_spend_usd": st.column_config.NumberColumn("AI spend (USD)", format="$%.0f")},
+        "ai_use_cases": {"annualized_capacity_value_usd": st.column_config.NumberColumn("Annualised capacity value (USD)", format="$%.0f"), "annual_ai_cost_usd": st.column_config.NumberColumn("Annual AI run cost (USD)", format="$%.0f")},
         "hr_operations": {"cost_per_case_usd": st.column_config.NumberColumn("Cost per case (USD)", format="$%.2f")},
-        "projects": {"monthly_revenue_usd": st.column_config.NumberColumn("Monthly revenue (USD)", format="$%,.0f"), "monthly_delivery_cost_usd": st.column_config.NumberColumn("Monthly delivery cost (USD)", format="$%,.0f")},
+        "projects": {"monthly_revenue_usd": st.column_config.NumberColumn("Monthly revenue (USD)", format="$%.0f"), "monthly_delivery_cost_usd": st.column_config.NumberColumn("Monthly delivery cost (USD)", format="$%.0f")},
     }
     for name,df in datasets.items():
         with st.expander(f"{name} · {len(df):,} rows"):
