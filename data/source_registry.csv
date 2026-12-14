@@ -1,0 +1,6 @@
+publisher,dataset,endpoint,format,cadence,license,category,status
+AI Jobs Observatory,AI and jobs by country,https://aijobsobservatory.com/data/ai-jobs-countries.json,JSON,Weekly,CC BY 4.0,AI and labour,Registered
+Eurostat,Artificial intelligence by NACE activity (isoc_eb_ain2),https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/isoc_eb_ain2,JSON-stat,Eurostat schedule,Reuse with attribution,Enterprise adoption,Registered
+World Bank,World Development Indicators,https://api.worldbank.org/v2/,JSON,Indicator dependent,CC BY 4.0,Labour and macro,Registered
+OECD,OECD Data Explorer API,https://sdmx.oecd.org/public/rest/v1/,SDMX,Dataset dependent,Dataset dependent,Skills and productivity,Backlog
+ILOSTAT,ILOSTAT bulk/API data,https://ilostat.ilo.org/data/,CSV/API,Dataset dependent,Check dataset terms,Labour and occupations,Backlog
