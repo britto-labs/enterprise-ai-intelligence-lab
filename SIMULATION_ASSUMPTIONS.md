@@ -91,3 +91,19 @@ The planning workspace adds 90 synthetic project records. Each project includes 
 The scenario model applies the selected annual revenue growth rate as a proxy for delivery-demand growth. It estimates productivity capacity as delivery demand multiplied by the productivity improvement and realisation assumptions. Redeployed capacity is the productivity capacity multiplied by the redeployment assumption. An additional capacity buffer is then applied to the net capacity requirement.
 
 Available supply is approximated as billable headcount plus modelled bench FTE. The output shows indicative capacity gaps or surpluses. It does not yet model role/skill mix, attrition, project start and end dates, pricing changes, contract terms, hiring ramp time, geographic constraints, or cash savings. The scenario comparison is an illustrative set of Base, Moderate AI and Accelerated AI assumptions, not a prediction.
+
+
+## Enterprise value realisation assumptions
+
+The Enterprise value realisation workspace provides a synthetic scenario portfolio for six people-related initiatives: critical-role hiring acceleration, targeted reskilling and internal deployment, HR service redesign, AI-enabled workflow productivity, bench-to-billable deployment and critical talent retention.
+
+All initiative values are generated from explicit scenario controls and the synthetic source tables. The value-realisation percentage is a scenario haircut; it is not a measured realisation rate. Vacancy contribution per day, annual contribution per reskilled employee, HR loaded hourly cost and retention replacement-cost factor are illustrative assumptions.
+
+Benefit types remain separate:
+- Revenue protection is not necessarily incremental recognised revenue.
+- Redeployed capacity and AI/HR hours released are non-cash capacity value.
+- Bench deployment is incremental gross profit potential only if suitable demand exists and is actually delivered.
+- Retention is cost-avoidance potential, not cash savings unless a real replacement expense is avoided.
+- Implementation and run costs shown in the scenario do not constitute a complete total-cost-of-ownership model.
+
+The scenario outputs are not additive where initiatives overlap. For example, reskilling deployment and bench utilisation may describe the same capacity. A production implementation must add unique benefit IDs, initiative ownership, baseline periods, counterfactual methods, evidence references, full costs, Finance approvals and actuals.
