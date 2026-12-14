@@ -7,15 +7,16 @@ The application uses an internally consistent synthetic enterprise dataset. Fina
 ## CHRO workspaces
 
 1. **Executive scorecard** — workforce size, AI adoption, training, task exposure, capacity released, modelled value and AI run cost.
-2. **Workforce intelligence** — employee/role profile, task exposure, AI proficiency, skills demand-supply gaps and workforce transition signals.
-3. **Talent acquisition** — requisition ageing, recruiter output, sourcing-to-hire funnel, AI-assisted requisitions and quality signals.
-4. **HR operations** — HR service volumes, automation coverage, SLA achievement, cycle-time change and capacity released.
-5. **Productivity & economics** — AI use-case portfolio, adoption, time reduction, capacity released, modelled capacity value and run cost.
-6. **Adoption & governance** — user segments, training completion, risk register, human oversight and responsible AI controls.
-7. **Strategic scenario planning** — adjust AI adoption, productivity realisation, capacity redeployment, reskilling participation and training investment.
-8. **Workforce transformation** — model role task composition, automation and augmentation potential, role redesign pathways, reskilling cohorts, capability priorities and potential redeployment.
-9. **Business & workforce planning** — inspect synthetic project economics, utilisation, delivery demand, AI productivity, capacity gaps and three-year scenarios.
-10. **Data architecture** — inspect and download the underlying model datasets, definitions and assumptions as CSV.
+2. **Enterprise value realisation** — illustrative initiative-level value model connecting hiring, reskilling, HR operations, AI productivity, bench deployment and retention to distinct benefit categories, with evidence-stage guardrails.
+3. **Workforce intelligence** — employee/role profile, task exposure, AI proficiency, skills demand-supply gaps and workforce transition signals.
+4. **Talent acquisition** — requisition ageing, recruiter output, sourcing-to-hire funnel, AI-assisted requisitions and quality signals.
+5. **HR operations** — HR service volumes, automation coverage, SLA achievement, cycle-time change and capacity released.
+6. **Productivity & economics** — AI use-case portfolio, adoption, time reduction, capacity released, modelled capacity value and run cost.
+7. **Adoption & governance** — user segments, training completion, risk register, human oversight and responsible AI controls.
+8. **Strategic scenario planning** — adjust AI adoption, productivity realisation, capacity redeployment, reskilling participation and training investment.
+9. **Workforce transformation** — model role task composition, automation and augmentation potential, role redesign pathways, reskilling cohorts, capability priorities and potential redeployment.
+10. **Business & workforce planning** — inspect synthetic project economics, utilisation, delivery demand, AI productivity, capacity gaps and three-year scenarios.
+11. **Data architecture** — inspect and download the underlying model datasets, definitions and assumptions as CSV.
 
 ## Guided leadership interpretation
 
@@ -85,6 +86,7 @@ This is an interactive planning and decision-support environment—not a live op
 
 ## Next product enhancements
 
+- Replace synthetic value scenarios with a Finance-owned benefit ledger containing source evidence, baseline, attribution, full cost, approval and realised financial outcomes.
 - Add a fuller multi-year investment model separating implementation cost, run cost, capacity value, cost avoidance and realised savings.
 - Expand client profitability and contingent workforce economics, with more detailed project timing and skill/location matching.
 - Add richer talent supply-demand and recruiter capacity scenarios.
