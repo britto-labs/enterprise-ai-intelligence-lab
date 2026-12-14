@@ -376,7 +376,7 @@ elif page=="HR operations":
     c1,c2=st.columns(2)
     with c1: st.plotly_chart(px.bar(ops,x="process",y="ai_automation_pct",color="sla_met_pct",title="Automation coverage by HR process"),use_container_width=True)
     with c2: st.plotly_chart(px.scatter(ops,x="monthly_cases",y="hours_released_month",size="monthly_cost_usd",color="process",title="Process volume vs capacity released"),use_container_width=True)
-    st.dataframe(ops,use_container_width=True,hide_index=True)
+    st.dataframe(ops,use_container_width=True,hide_index=True,column_config={"cost_per_case_usd":st.column_config.NumberColumn("Cost per case (USD)",format="$%.2f"),"monthly_cost_usd":st.column_config.NumberColumn("Monthly process cost (USD)",format="$%,.0f")})
     explain("Reading HR process charts","The bar chart compares automation coverage and SLA performance. The scatter compares case volume with estimated hours released; bubble size represents process cost.","High-volume processes with low automation and weak SLA may be redesign candidates. A large cost bubble is not proof of savings.","Map the employee journey, remove avoidable contacts, pilot with human escalation and measure quality before scaling.")
 elif page=="Productivity & economics":
     st.subheader("AI portfolio, productivity and economics")
@@ -387,10 +387,10 @@ elif page=="Productivity & economics":
     metric_row([("Annual AI run cost",f"${cost:,.0f}",None),("Modelled net capacity value",f"${value-cost:,.0f}",None),("Average adoption",f"{u.adoption_pct.mean():.1f}%",None),("High-risk use cases",f"{(u.risk_tier=='High').sum()}",None)])
     c1,c2=st.columns(2)
     with c1: st.plotly_chart(px.bar(u.sort_values("hours_released_month",ascending=False),x="hours_released_month",y="use_case",orientation="h",color="status",title="Monthly hours released by use case"),use_container_width=True)
-    with c2: portfolio_scatter = px.scatter(u,x="adoption_pct",y="hours_released_month",size="annual_ai_cost_usd",color="risk_tier",hover_name="use_case",title="Adoption vs capacity released",labels={"annual_ai_cost_usd":"Annual AI run cost (USD)"})
-        portfolio_scatter.update_traces(hovertemplate="%{hovertext}<br>Adoption: %{x:.1f}%<br>Hours released/month: %{y:,.0f}<extra></extra>")
+    with c2:
+        portfolio_scatter = px.scatter(u,x="adoption_pct",y="hours_released_month",size="annual_ai_cost_usd",color="risk_tier",hover_name="use_case",hover_data={"annual_ai_cost_usd":":$,.0f"},title="Adoption vs capacity released",labels={"annual_ai_cost_usd":"Annual AI run cost (USD)"})
         st.plotly_chart(portfolio_scatter,use_container_width=True)
-    st.dataframe(u,use_container_width=True,hide_index=True)
+    st.dataframe(u,use_container_width=True,hide_index=True,column_config={"annualized_capacity_value_usd":st.column_config.NumberColumn("Annualised capacity value (USD)",format="$%,.0f"),"annual_ai_cost_usd":st.column_config.NumberColumn("Annual AI run cost (USD)",format="$%,.0f")})
     explain("Reading the AI portfolio charts","The bar chart ranks use cases by estimated hours released. The scatter compares adoption with released hours; bubble size shows annual cost and colour shows risk.","High adoption with low hours may still improve quality or risk. High hours with low adoption suggests unrealised potential. High-cost, high-risk cases need stronger evidence and controls.","Compare business value, output quality, risk, user experience and cost-to-serve—not hours alone.")
     st.warning("Capacity value is an illustrative model, not booked savings. Finance validation is required before claiming cost reduction or ROI.")
 
@@ -460,7 +460,7 @@ elif page=="Strategic scenario planning":
         ["Productivity saving realised",productivity_realisation,"% of modelled gross hours"],
         ["Capacity redeployed",redeployment_rate,"% of released hours"],
         ["High-exposure reskilling participation",reskill_participation,"% of employees with 70%+ task exposure"],
-        ["Reskilling investment per employee",training_cost,"USD"],
+        ["Reskilling investment per employee",f"${training_cost:,.0f}","USD"],
         ["Planning horizon",planning_horizon,"months"]
     ],columns=["assumption","value","unit"])
     st.download_button("Download scenario assumptions",assumptions.to_csv(index=False).encode("utf-8"),"scenario_assumptions.csv","text/csv")
@@ -546,7 +546,7 @@ elif page=="Workforce transformation":
 elif page=="Business & workforce planning":
     st.subheader("Business and workforce planning engine")
     explain("Start here: what this workspace tells you","This workspace connects project revenue, delivery cost, utilisation, capacity and future demand. Revenue growth is used as a proxy for delivery demand. Bench may not match demand by skill, location or timing. Validate pipeline, signed work, project timing, skills and availability before translating a modelled gap into a workforce plan.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
-    st.write("Connect synthetic project economics, delivery capacity, utilisation, AI productivity and workforce demand in a three-year planning model. All outputs are planning estimates, not company forecasts.")
+    st.write("Connect project economics, delivery capacity, utilisation, AI productivity and workforce demand in a three-year planning model. Outputs are planning estimates, not company forecasts.")
     scoped_projects = projects if unit == "All" else projects[projects.business_unit == unit]
     monthly_revenue = float(scoped_projects.monthly_revenue_usd.sum())
     monthly_cost = float(scoped_projects.monthly_delivery_cost_usd.sum())
@@ -556,7 +556,7 @@ elif page=="Business & workforce planning":
     bench_fte = float(scoped_projects.bench_fte.sum())
     metric_row([
         ("Projects modelled", f"{len(scoped_projects):,}", None),
-        ("Monthly revenue", f"${monthly_revenue/1000000:.2f}M", "Synthetic run rate"),
+        ("Monthly revenue", f"${monthly_revenue/1000000:.2f}M", "Illustrative run rate"),
         ("Gross margin", f"{gross_margin:.1f}%", "Project portfolio"),
         ("Delivery utilisation", f"{utilisation:.1f}%", "Weighted by billable FTE"),
     ])
@@ -611,7 +611,7 @@ elif page=="Business & workforce planning":
             "indicative_capacity_surplus_fte":round(surplus,1),
         })
     projection=pd.DataFrame(rows)
-    st.dataframe(projection,use_container_width=True,hide_index=True)
+    st.dataframe(projection,use_container_width=True,hide_index=True,column_config={"projected_monthly_revenue_usd":st.column_config.NumberColumn("Projected monthly revenue (USD)",format="$%,.0f")})
     c1,c2=st.columns(2)
     with c1:
         st.plotly_chart(px.line(projection,x="year",y=["delivery_demand_fte","net_capacity_requirement_fte","current_supply_plus_bench_fte"],markers=True,title="Demand vs available capacity"),use_container_width=True)
@@ -638,15 +638,22 @@ elif page=="Business & workforce planning":
 
 else:
     st.subheader("Data architecture & model transparency")
-    explain("Start here: what this workspace tells you","This is the evidence room behind the charts. Each dataset has a different row meaning (its “grain”): one row per employee, project, requisition or AI workflow. Joining different grains carelessly can duplicate counts. Use this workspace to trace figures back to their synthetic records and assumptions.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
+    explain("Start here: what this workspace tells you","This is the evidence room behind the charts. Each dataset has a different row meaning (its “grain”): one row per employee, project, requisition or AI workflow. Joining different grains carelessly can duplicate counts. Use this workspace to trace figures back to their model records and assumptions.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
     st.write("Inspect the model’s underlying workforce, operating, financial and AI portfolio datasets. Each table exposes its record grain, definitions and assumptions for review.")
     datasets={"employees":employees,"ai_adoption_trend":trend,"ai_use_cases":usecases,"requisitions":reqs,"hr_operations":hr_ops,"skills_gap":skills,"ai_risk_register":risks,"role_task_architecture":role_tasks,"projects":projects}
     for name,df in datasets.items():
         with st.expander(f"{name} · {len(df):,} rows"):
-            st.dataframe(df.head(250),use_container_width=True,hide_index=True)
+            st.dataframe(df.head(250),use_container_width=True,hide_index=True,column_config=currency_columns.get(name,{}))
             st.download_button(f"Download {name}.csv",df.to_csv(index=False).encode("utf-8"),f"{name}.csv","text/csv",key=f"dl_{name}")
     st.markdown("#### Data model and definitions")
-    st.markdown("""- **Employee grain:** one row per synthetic employee; role, level, location, compensation, exposure, proficiency and training.
+    currency_columns = {
+        "employees": {"annual_salary_usd": st.column_config.NumberColumn("Annual salary (USD)", format="$%,.0f")},
+        "ai_adoption_trend": {"verified_savings_usd": st.column_config.NumberColumn("Modelled savings (USD)", format="$%,.0f"), "ai_spend_usd": st.column_config.NumberColumn("AI spend (USD)", format="$%,.0f")},
+        "ai_use_cases": {"annualized_capacity_value_usd": st.column_config.NumberColumn("Annualised capacity value (USD)", format="$%,.0f"), "annual_ai_cost_usd": st.column_config.NumberColumn("Annual AI run cost (USD)", format="$%,.0f")},
+        "hr_operations": {"cost_per_case_usd": st.column_config.NumberColumn("Cost per case (USD)", format="$%.2f")},
+        "projects": {"monthly_revenue_usd": st.column_config.NumberColumn("Monthly revenue (USD)", format="$%,.0f"), "monthly_delivery_cost_usd": st.column_config.NumberColumn("Monthly delivery cost (USD)", format="$%,.0f")},
+    }
+    st.markdown("""- **Employee grain:** one row per workforce record; role, level, location, compensation, exposure, proficiency and training.
 - **Use-case grain:** one row per AI workflow; volume, adoption, time reduction, released capacity, cost and risk.
 - **Recruitment grain:** one row per requisition; sourcing funnel, recruiter, ageing and AI assistance.
 - **HR operations grain:** one row per service process; volume, SLA, cycle time and automation.
