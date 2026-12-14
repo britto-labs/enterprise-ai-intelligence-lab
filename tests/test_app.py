@@ -7,10 +7,10 @@ WORKSPACES = [
     "HR operations",
     "Productivity & economics",
     "Adoption & governance",
-    "Scenario simulator",
+    "Strategic scenario planning",
     "Workforce transformation",
     "Business & workforce planning",
-    "Data explorer",
+    "Data architecture",
 ]
 
 def test_app_renders_without_exceptions():
