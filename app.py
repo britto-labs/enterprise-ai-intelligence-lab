@@ -185,7 +185,7 @@ def metric_row(items):
         c.metric(label,value,delta)
 
 METRIC_HELP = {
-"Employees in scope":"Synthetic employee records included after current organisation filters.",
+"Employees in scope":"Workforce records included after current organisation filters; this is a synthetic planning dataset.",
 "Employees":"Number of workforce records in the selected population.",
 "Active AI users":"Share labelled Power user or Regular. Usage segment is not proof of proficiency or business impact.",
 "Power + regular users":"Share labelled Power user or Regular; occasional and inactive users are excluded.",
@@ -197,47 +197,47 @@ METRIC_HELP = {
 "Critical skill gap flagged":"Share with a named skill gap other than None; a potential capability-development signal.",
 "Hours released / month":"Estimated hours freed in a typical month. Not automatically cash savings or additional output.",
 "Annualised capacity value":"Released hours converted using an assumed hourly labour value. Not booked savings or audited ROI.",
-"AI portfolio spend":"Synthetic annual operating cost assigned to AI use cases.",
+"AI portfolio spend":"Annual operating cost assigned to AI use cases in the illustrative portfolio (USD). ",
 "Indicative net value ratio":"Rough comparison of modelled capacity value with AI spend; not Finance-approved ROI.",
-"Annual AI run cost":"Synthetic annual operating cost of the use cases shown.",
+"Annual AI run cost":"Annual operating cost of the use cases shown (USD). ",
 "Modelled net capacity value":"Illustrative capacity value less modelled AI run cost; other costs may be excluded.",
 "Average adoption":"Simple average adoption across use cases; each use case receives equal weight.",
 "High-risk use cases":"Count labelled High risk in the AI portfolio; review controls before scaling.",
-"Requisitions":"Number of synthetic recruitment requisitions in scope.",
+"Requisitions":"Number of modelled recruitment requisitions in scope.",
 "Open requisitions":"Number currently labelled Open in the modelled dataset.",
 "Avg days open":"Average age in days, not a true time-to-fill measure.",
 "AI-assisted reqs":"Share flagged AI-assisted; does not prove better speed, quality or fairness.",
-"Candidates sourced":"Total synthetic candidates sourced; volume is not suitability.",
+"Candidates sourced":"Total candidates sourced in the model; volume is not suitability.",
 "Screen-to-interview":"Total interviews divided by total screened candidates; aggregate, not cohort-based conversion.",
 "Offers":"Total offers recorded across selected requisitions.",
 "Hires":"Total hires recorded; not necessarily accepted offers or employee starts.",
-"Monthly HR cases":"Total simulated HR service requests in a typical month.",
+"Monthly HR cases":"Total HR service requests represented in a typical month.",
 "Weighted automation":"Automation percentage weighted by process case volume.",
 "SLA achieved":"Case-volume-weighted share meeting service target; not employee satisfaction or resolution quality.",
 "Roles modelled":"Distinct job titles represented in selected workforce.",
-"Employees represented":"Synthetic employees represented by role-level model; not a list of people to target.",
+"Employees represented":"Workforce represented by the role-level model; not a list of people to target.",
 "High-change roles":"Roles with average exposure at or above 70%; redesign prompt, not redundancy list.",
 "Avg automation potential":"Average modelled task share potentially automatable, not realised productivity.",
-"Projects modelled":"Synthetic client projects included in selected business-unit view.",
-"Monthly revenue":"Synthetic monthly project revenue run rate, not reported company revenue.",
+"Projects modelled":"Client projects represented in the selected business-unit view.",
+"Monthly revenue":"Monthly project revenue run rate in USD; not reported company revenue.",
 "Gross margin":"Revenue less modelled delivery cost divided by revenue; excludes unmodelled overheads.",
 "Delivery utilisation":"Billable-headcount-weighted share of capacity used; higher is not always better.",
-"Billable workforce":"Total billable headcount recorded across selected synthetic projects.",
+"Billable workforce":"Total billable headcount recorded across selected project records.",
 "Modelled bench":"Estimated capacity not currently utilised; may not match demand by skill, place or timing.",
 "Demand requirement":"Modelled FTE requirement attached to project records, not an approved hiring plan.",
-"Monthly delivery cost":"Synthetic monthly delivery cost for projects in scope."
+"Monthly delivery cost":"Monthly delivery cost for projects in scope (USD). "
 }
 METRIC_HELP.update({
-    "Use cases":"Number of synthetic AI workflows included in the portfolio.",
+    "Use cases":"Number of AI workflows represented in the portfolio.",
     "In production":"Count of use cases labelled In production. Production status does not prove value or control effectiveness.",
-    "Open risks":"Count of simulated risks marked Open. Review owner, severity, due date and interim safeguards.",
-    "High severity risks":"Count of simulated risks rated High. Prioritise assessment and documented mitigation.",
-    "High-exposure employees":"Employees in the selected scope whose synthetic task exposure is 70% or higher; not an employment action list.",
+    "Open risks":"Count of risks marked Open. Review owner, severity, due date and interim safeguards.",
+    "High severity risks":"Count of risks rated High. Prioritise assessment and documented mitigation.",
+    "High-exposure employees":"Employees in the selected scope whose modelled task exposure is 70% or higher; not an employment action list.",
     "Reskilling cohort":"Modelled number of employees assumed to participate in reskilling under the selected scenario.",
     "Training investment":"Illustrative programme cost based on cohort size multiplied by the assumed investment per employee.",
     "Capacity redeployed":"Share of estimated released hours assumed to be used for other productive work.",
     "FTE-equivalent capacity":"Monthly hours divided by 160. A capacity conversion, not a count of people or jobs.",
-    "Employees in transition roles":"Synthetic workforce represented in roles above the selected task-exposure threshold.",
+    "Employees in transition roles":"Workforce represented in roles above the selected task-exposure threshold.",
     "Potential redeployment cohort":"Scenario estimate based on reskilling participation multiplied by the assumed redeployment rate.",
     "Current AI proficiency":"Average illustrative 1–5 proficiency score for the selected transition cohort.",
     "In production":"Count of use cases labelled In production; status alone does not prove business impact.",
@@ -302,7 +302,7 @@ if page=="Executive scorecard":
         narrative.append((70 + low_adoption_cases, "AI portfolio adoption is uneven", f"{low_adoption_cases} of {len(usecases)} portfolio use cases have adoption below 50%.", "Identify workflow friction—fit, access, trust, training or quality—and fix or stop low-adoption use cases rather than counting licences."))
     if weighted_automation < 55:
         narrative.append((65 + 55-weighted_automation, "HR service redesign opportunity", f"Volume-weighted automation coverage across HR operations is {weighted_automation:.1f}%.", "Select high-volume employee journeys for simplification and controlled automation; protect exceptions and monitor resolution quality."))
-    narrative.append((60, "Convert modelled productivity into business outcomes", f"The portfolio estimates {monthly_hours:,.0f} hours released monthly and ₹{annual_value:,.1f} lakh annualised capacity value against ₹{spend:,.1f} lakh annual AI run cost.", "Assign business owners to material use cases and document where capacity goes: growth, service, backlog, quality or avoided hiring. Finance must validate any cash benefit."))
+    narrative.append((60, "Convert modelled productivity into business outcomes", f"The portfolio estimates {monthly_hours:,.0f} hours released monthly and ${annual_value:,.0f} in annualised capacity value against ${spend:,.0f} in annual AI run cost.", "Assign business owners to material use cases and document where capacity goes: growth, service, backlog, quality or avoided hiring. Finance must validate any cash benefit."))
     narrative.sort(key=lambda x: x[0], reverse=True)
     top_five = narrative[:5]
     scope = "All business units" if unit == "All" else unit
@@ -406,10 +406,10 @@ elif page=="Adoption & governance":
     st.markdown("#### Adoption and capability gaps")
     gap=emp.groupby(["business_unit","ai_training_status"],as_index=False).size()
     st.plotly_chart(px.bar(gap,x="business_unit",y="size",color="ai_training_status",title="Training status by business unit"),use_container_width=True)
-    st.caption("Governance fields are simulated and illustrate the type of control evidence a CHRO should review.")
+    st.caption("Governance fields illustrate the type of control evidence a CHRO should review.")
     explain("Reading adoption and risk distribution","The usage chart groups people by usage segment; the risk chart groups items by severity and status; the training chart compares completion by business unit.","A large occasional-user group may mean access without embedded habits. High-severity open risks need owners, due dates and interim controls.","Review adoption alongside business outcomes and risk alongside control evidence. Ask for control testing, not just a green status label.")
 
-elif page=="Scenario simulator":
+elif page=="Strategic scenario planning":
     st.subheader("Strategic scenario planning")
     explain("Start here: what this workspace tells you","Use this workspace to test assumptions before presenting an investment or workforce proposal. It answers “what if these assumptions hold?”, not “what will happen?”. Run conservative, central and ambitious cases; document evidence, dependencies, accountable owners and confidence before committing resources.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
     st.write("Stress-test adoption, productivity realisation, redeployment and capability investment assumptions. Outputs are planning scenarios—not forecasts or approved financial commitments.")
@@ -453,7 +453,7 @@ elif page=="Scenario simulator":
     explain("Released hours are not headcount","Released hours estimate time freed; redeployed hours are the portion assumed to be used for other work. FTE-equivalent capacity converts hours using a 160-hour planning month.","One FTE-equivalent is a capacity unit, not a person or position. Annualised capacity value is an assumed labour-value translation.","Specify whether capacity supports growth, service, backlog, quality or avoided hiring. Recognise cash savings only when a cost is removed or avoided and Finance confirms it.")
     st.markdown("#### CHRO interpretation")
     st.write(f"Under these assumptions, the selected population could release approximately **{scenario_hours:,.0f} hours per month**, of which **{redeployed_hours:,.0f} hours** are assumed to be redeployed. That is approximately **{fte_capacity:,.1f} FTE-equivalents of capacity**, not a headcount reduction.")
-    st.write(f"The model identifies **{target_reskill:,} employees** for a notional reskilling cohort, with an estimated programme investment of **₹{investment_lakh:,.1f} lakh** over a {horizon_months}-month planning horizon.")
+    st.write(f"The model identifies **{target_reskill:,} employees** for a notional reskilling cohort, with an estimated programme investment of **${investment_usd:,.0f}** over a {horizon_months}-month planning horizon.")
     st.warning("Do not interpret FTE-equivalent capacity as roles to remove. Value should be realised through growth, service improvement, reduced backlog, quality, redeployment or avoided future hiring. Validate time studies, output quality, demand and finance assumptions before using these figures in a business case.")
     assumptions=pd.DataFrame([
         ["Target active AI adoption",adoption_target,"% of eligible workforce"],
@@ -469,7 +469,7 @@ elif page=="Scenario simulator":
 elif page=="Workforce transformation":
     st.subheader("Workforce transformation engine")
     explain("Start here: what this workspace tells you","This model breaks job titles into activities and estimates which could be automated, AI-augmented or remain human-led. Automation reduces direct human effort; augmentation assists a person who remains accountable; human-led work relies on judgement, relationships or context. Use this to redesign work and build skills—not to select individuals for employment action.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
-    st.write("Translate simulated AI task potential into role redesign, skill transition priorities, reskilling cohorts and future workforce capacity. This is a planning model, not an employee-level employment decision tool.")
+    st.write("Translate modelled AI task potential into role redesign, skill transition priorities, reskilling cohorts and future workforce capacity. This is a planning model, not an employee-level employment decision tool.")
     role_view = role_tasks.groupby("job_title", as_index=False).agg(
         automation=("automation_potential_pct", "mean"),
         augmentation=("augmentation_potential_pct", "mean"),
@@ -546,7 +546,7 @@ elif page=="Workforce transformation":
 elif page=="Business & workforce planning":
     st.subheader("Business and workforce planning engine")
     explain("Start here: what this workspace tells you","This workspace connects project revenue, delivery cost, utilisation, capacity and future demand. Revenue growth is used as a proxy for delivery demand. Bench may not match demand by skill, location or timing. Validate pipeline, signed work, project timing, skills and availability before translating a modelled gap into a workforce plan.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
-    st.write("Connect synthetic project economics, delivery capacity, utilisation, AI productivity and workforce demand in a three-year planning model. Every value is simulated, not a company forecast.")
+    st.write("Connect synthetic project economics, delivery capacity, utilisation, AI productivity and workforce demand in a three-year planning model. All outputs are planning estimates, not company forecasts.")
     scoped_projects = projects if unit == "All" else projects[projects.business_unit == unit]
     monthly_revenue = float(scoped_projects.monthly_revenue_usd.sum())
     monthly_cost = float(scoped_projects.monthly_delivery_cost_usd.sum())
