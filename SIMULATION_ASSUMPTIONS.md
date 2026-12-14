@@ -1,0 +1,65 @@
+# Simulation assumptions and fictional company profile
+
+## Purpose
+
+This is a fictional company model built to demonstrate how an executive team and CHRO can inspect the organisational consequences of AI adoption. It is not a real employer, a forecast, an industry benchmark or an audited business case.
+
+## Fictional organisation
+
+- Workforce: 1,200 synthetic employee records.
+- Operating model: India-based IT services, consulting, staffing and recruitment provider.
+- Business units: Technology Services; IT Consulting; Staffing & Recruitment; Managed Services; Corporate Functions.
+- Locations represented: Bengaluru, Hyderabad, Pune, Chennai, Gurugram, Noida, Mumbai and Kochi.
+- Workforce mix: permanent and contract employees.
+- Job architecture: six broad seniority levels, with department-specific job titles.
+- People attributes: tenure, compensation, manager reference, performance rating, AI task exposure, AI proficiency, training status, usage segment and one critical skill-gap field.
+
+## Simulated operating datasets
+
+| Dataset | Grain | Coverage |
+|---|---|---|
+| Employees | One row per synthetic employee | 1,200 employees |
+| AI adoption trend | One row per month | 12 months |
+| AI use cases | One row per workflow | 15 use cases |
+| Recruitment | One row per requisition | 180 requisitions |
+| HR operations | One row per process | 8 processes |
+| Skills gap | One row per department and skill | 12 skills per department |
+| AI risk register | One row per risk | 10 illustrative risks |
+
+## Modelling rules
+
+1. A fixed random seed makes the synthetic records reproducible.
+2. Values are designed to be plausible for a demonstration; they are not claimed to match any actual company.
+3. The task-exposure field is an illustrative role/task exposure index. It is not an individual redundancy score or probability of job loss.
+4. AI use-case time savings are multiplied by adoption to estimate hours released. The Scenario Simulator applies additional realisation and redeployment assumptions.
+5. Capacity value is a modelled economic estimate based on synthetic compensation. It is not cash savings.
+6. Reskilling cohort size is calculated from the selected population with task exposure of 70% or higher and the chosen participation assumption.
+7. Recruitment funnel measures use generated requisition-level counts. They should not be interpreted as actual candidate-level conversion rates.
+8. Governance risks and control states are illustrative and do not represent a completed legal or security assessment.
+
+## Scenario Simulator formulas
+
+Let:
+- (H_{100}) = gross monthly hours released at 100% adoption, estimated by scaling the use-case portfolio by its average current adoption.
+- (A) = target active adoption percentage.
+- (P) = productivity-saving realisation percentage.
+- (R) = capacity redeployment percentage.
+- (N) = number of employees in the selected population with task exposure at or above 70%.
+- (S) = reskilling participation percentage.
+- (C) = training investment per employee.
+
+Then:
+- Scenario hours released = (H_{100} \times A \times P)
+- Redeployed hours = Scenario hours released \(\times R\)
+- FTE-equivalent capacity = Redeployed hours / 160 hours per month
+- Reskilling cohort = (N \times S)
+- Reskilling investment = Reskilling cohort \(\times C)
+
+The simulator presents FTE-equivalent capacity as redeployable capacity, not a workforce reduction recommendation. The planning horizon is a planning label; the current calculations are annualised / monthly run-rate estimates, not a full multi-year discounted cash-flow model.
+
+## Interpretation guardrails
+
+- Do not use synthetic employee rows for real employment, compensation, performance, promotion or termination decisions.
+- Do not call capacity value realised savings.
+- Do not assume a higher AI adoption percentage automatically means better outcomes.
+- Any real business case would require validated baseline measures, comparable output and quality, finance review, human oversight and accountable risk ownership.
