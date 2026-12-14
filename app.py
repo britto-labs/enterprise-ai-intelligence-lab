@@ -9,6 +9,7 @@ import streamlit as st
 st.set_page_config(page_title="Enterprise AI Transformation Intelligence | Executive Workforce Office", page_icon="🧠", layout="wide")
 st.title("Enterprise AI Transformation Intelligence")
 st.caption("Executive decision intelligence across workforce strategy, talent, operating performance, AI value realisation and responsible transformation.")
+st.caption(f"MODEL REFRESH · {pd.Timestamp.now(tz='UTC').strftime('%d %b %Y · %H:%M UTC')} · REPORTING CURRENCY · USD")
 st.info("DATA & MODEL DISCLOSURE · This environment uses a governed, internally consistent synthetic enterprise dataset for illustration. Figures are not connected to live company systems and must not be represented as actual operating or financial results.")
 
 st.markdown("""
@@ -65,7 +66,7 @@ def build_enterprise_dataset(seed=42):
     trend=[]
     for j,m in enumerate(months):
         active=min(.24+j*.043+r.uniform(-.018,.018),.72)
-        trend.append({"month":m,"active_users_pct":round(active*100,1),"training_completion_pct":round(min(32+j*4.2+r.uniform(-2,2),82),1),"hours_released":int(950+j*410+r.randint(-100,100)),"verified_savings_usd":round(max(0,j*45000+r.uniform(-20000,20000)),0),"ai_spend_usd":round(75000+j*11000,0)})
+        trend.append({"month":m,"active_users_pct":round(active*100,1),"training_completion_pct":round(min(32+j*4.2+r.uniform(-2,2),82),1),"hours_released":int(950+j*410+r.randint(-100,100)),"modelled_savings_usd":round(max(0,j*45000+r.uniform(-20000,20000)),0),"ai_spend_usd":round(75000+j*11000,0)})
     trend=pd.DataFrame(trend)
     # Use-case portfolio
     workflows=["Resume parsing & matching","Candidate sourcing","Recruiter call summaries","Job description drafting","Interview scheduling","Code generation & review","Test case generation","Incident triage","Knowledge search","Employee query resolution","Payroll exception checks","Invoice processing","Proposal drafting","Sales research","Learning recommendations"]
@@ -648,7 +649,7 @@ else:
     st.markdown("#### Data model and definitions")
     currency_columns = {
         "employees": {"annual_salary_usd": st.column_config.NumberColumn("Annual salary (USD)", format="$%,.0f")},
-        "ai_adoption_trend": {"verified_savings_usd": st.column_config.NumberColumn("Modelled savings (USD)", format="$%,.0f"), "ai_spend_usd": st.column_config.NumberColumn("AI spend (USD)", format="$%,.0f")},
+        "ai_adoption_trend": {"modelled_savings_usd": st.column_config.NumberColumn("Modelled value (USD)", format="$%,.0f"), "ai_spend_usd": st.column_config.NumberColumn("AI spend (USD)", format="$%,.0f")},
         "ai_use_cases": {"annualized_capacity_value_usd": st.column_config.NumberColumn("Annualised capacity value (USD)", format="$%,.0f"), "annual_ai_cost_usd": st.column_config.NumberColumn("Annual AI run cost (USD)", format="$%,.0f")},
         "hr_operations": {"cost_per_case_usd": st.column_config.NumberColumn("Cost per case (USD)", format="$%.2f")},
         "projects": {"monthly_revenue_usd": st.column_config.NumberColumn("Monthly revenue (USD)", format="$%,.0f"), "monthly_delivery_cost_usd": st.column_config.NumberColumn("Monthly delivery cost (USD)", format="$%,.0f")},
