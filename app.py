@@ -7,6 +7,55 @@ import plotly.graph_objects as go
 import streamlit as st
 
 st.set_page_config(page_title="Enterprise AI Transformation Intelligence | Executive Workforce Office", page_icon="🧠", layout="wide")
+
+# Executive visual system: restrained enterprise colours, no external assets or runtime dependencies.
+st.markdown("""
+<style>
+:root {
+  --ink: #203047;
+  --muted: #63748a;
+  --navy: #233b5d;
+  --teal: #168b88;
+  --blue: #4c78a8;
+  --green: #4f9275;
+  --amber: #c28a3c;
+  --line: #e4eaf0;
+}
+.stApp { background: #f7f9fc; color: var(--ink); }
+[data-testid="stHeader"] { background: rgba(247,249,252,.92); }
+h1, h2, h3 { color: var(--navy); letter-spacing: -0.025em; }
+h1 { border-bottom: 3px solid #d7e7e9; padding-bottom: .55rem; }
+[data-testid="stSidebar"] { background: #eef3f8; border-right: 1px solid var(--line); }
+[data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: var(--navy); }
+[data-testid="stMetric"] {
+  background: linear-gradient(145deg, #ffffff 0%, #f0f5f9 100%);
+  border: 1px solid #e0e8ef;
+  border-left: 4px solid var(--teal);
+  border-radius: 12px;
+  padding: 14px 15px 12px 15px;
+  box-shadow: 0 2px 8px rgba(32,48,71,.045);
+  min-height: 112px;
+}
+[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(4n+1) [data-testid="stMetric"] { border-left-color: #4c78a8; }
+[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(4n+2) [data-testid="stMetric"] { border-left-color: #168b88; }
+[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(4n+3) [data-testid="stMetric"] { border-left-color: #4f9275; }
+[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(4n) [data-testid="stMetric"] { border-left-color: #c28a3c; }
+[data-testid="stMetricLabel"] p { color: #52657b; font-weight: 650; }
+[data-testid="stMetricValue"] { color: #203047; font-weight: 750; }
+[data-testid="stAlert"] { border-radius: 12px; }
+[data-testid="stExpander"] { border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+[data-testid="stPlotlyChart"] { background: #fff; border: 1px solid #e7edf2; border-radius: 12px; padding: 6px; }
+hr { border-color: #dfe7ee; }
+.stButton > button, .stDownloadButton > button { border-radius: 9px; border: 1px solid #b8d2d5; }
+small, [data-testid="stCaptionContainer"] { color: var(--muted); }
+</style>
+""", unsafe_allow_html=True)
+
+# Consistent chart styling across all workspaces.
+px.defaults.template = "plotly_white"
+px.defaults.color_discrete_sequence = ["#4c78a8", "#168b88", "#4f9275", "#c28a3c", "#8b79a8", "#6b879e", "#c47d6b"]
+px.defaults.color_continuous_scale = ["#e7f1f2", "#83b8b4", "#168b88", "#245b68"]
+
 st.title("Enterprise AI Transformation Intelligence")
 st.caption("Executive decision intelligence across workforce strategy, talent, operating performance, AI value realisation and responsible transformation.")
 st.caption(f"MODEL REFRESH · {pd.Timestamp.now(tz='UTC').strftime('%d %b %Y · %H:%M UTC')} · REPORTING CURRENCY · USD")
