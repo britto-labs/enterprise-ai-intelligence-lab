@@ -94,15 +94,44 @@ def build_demo_data(seed=42):
             demand=r.randint(35,90); supply=r.randint(15,95)
             skill_rows.append({"department":dept,"skill":skill,"demand_index":demand,"supply_index":supply,"gap_index":max(0,demand-supply),"employees_assessed":len(subset)})
     skills=pd.DataFrame(skill_rows)
+
+    # Role task architecture: synthetic task mix for every role in the workforce.
+    task_library = [
+        ("Research and information synthesis", 0.78, 0.20),
+        ("Routine documentation and reporting", 0.88, 0.10),
+        ("Analysis and decision support", 0.48, 0.42),
+        ("Stakeholder communication", 0.18, 0.42),
+        ("Judgement, escalation and accountability", 0.08, 0.18),
+    ]
+    role_tasks = []
+    for role in sorted(employees.job_title.unique()):
+        role_people = employees[employees.job_title == role]
+        role_exposure = float(role_people.ai_task_exposure_pct.mean()) / 100
+        for task_name, base_auto, base_aug in task_library:
+            auto = min(0.95, max(0.03, base_auto * (0.55 + role_exposure * 0.75)))
+            augment = min(0.90 - auto, max(0.02, base_aug * (0.65 + role_exposure * 0.45)))
+            human = max(0.01, 1 - auto - augment)
+            total = auto + augment + human
+            role_tasks.append({
+                "job_title": role, "task": task_name,
+                "task_time_share_pct": 20,
+                "automation_potential_pct": round(auto / total * 100, 1),
+                "augmentation_potential_pct": round(augment / total * 100, 1),
+                "human_led_share_pct": round(human / total * 100, 1),
+                "employees_in_role": len(role_people),
+                "role_exposure_pct": round(role_exposure * 100, 1),
+            })
+    role_tasks = pd.DataFrame(role_tasks)
+
     # governance register
     risks=[]
     risk_names=["Unapproved public GenAI use","Customer data exposure","IP / code ownership","Bias in candidate screening","Hallucinated employee policy responses","Inadequate human review","Vendor model changes","Retention of sensitive prompts","Cross-border data handling","AI output quality drift"]
     for i,n in enumerate(risk_names,1):
         risks.append({"risk_id":f"R{i:03d}","risk":n,"category":r.choice(["Privacy","Security","Fairness","Legal","Operational","IP"]), "severity":r.choice(["High","Medium","Low"]),"status":r.choice(["Open","Mitigation in progress","Controlled","Accepted"]),"owner":r.choice(["CISO","CHRO","Legal","IT","Business owner"]),"review_date":date.today().isoformat(),"human_oversight":r.choice(["Defined","Partial","Missing"]),"approved_tools_only":r.choice(["Yes","No"])})
     risks=pd.DataFrame(risks)
-    return employees,trend,usecases,reqs,hr_ops,skills,risks
+    return employees,trend,usecases,reqs,hr_ops,skills,risks,role_tasks
 
-employees,trend,usecases,reqs,hr_ops,skills,risks=build_demo_data()
+employees,trend,usecases,reqs,hr_ops,skills,risks,role_tasks=build_demo_data()
 with st.sidebar:
     st.header("Organisation filters")
     unit_opts=["All"]+sorted(employees.business_unit.unique())
@@ -112,7 +141,7 @@ with st.sidebar:
     level_opts=["All"]+sorted(employees.level.unique())
     level=st.selectbox("Seniority",level_opts)
     st.divider()
-    page=st.radio("CHRO workspaces",["Executive scorecard","Workforce intelligence","Talent acquisition","HR operations","Productivity & economics","Adoption & governance","Scenario simulator","Data explorer"])
+    page=st.radio("CHRO workspaces",["Executive scorecard","Workforce intelligence","Talent acquisition","HR operations","Productivity & economics","Adoption & governance","Scenario simulator","Workforce transformation","Data explorer"])
     st.caption("Synthetic demo dataset · 1,200 employee records · reproducible seed")
 
 emp=employees.copy()
@@ -258,10 +287,80 @@ elif page=="Scenario simulator":
     ],columns=["assumption","value","unit"])
     st.download_button("Download scenario assumptions",assumptions.to_csv(index=False).encode("utf-8"),"scenario_assumptions.csv","text/csv")
 
+
+elif page=="Workforce transformation":
+    st.subheader("Workforce transformation engine")
+    st.write("Translate simulated AI task potential into role redesign, skill transition priorities, reskilling cohorts and future workforce capacity. This is a planning model, not an employee-level employment decision tool.")
+    role_view = role_tasks.groupby("job_title", as_index=False).agg(
+        employees=("employees_in_role", "max"),
+        task_exposure=("role_exposure_pct", "mean"),
+        automation=("automation_potential_pct", "mean"),
+        augmentation=("augmentation_potential_pct", "mean"),
+        human_led=("human_led_share_pct", "mean"),
+    )
+    role_view["transition_intensity"] = role_view.automation * 0.65 + role_view.augmentation * 0.35
+    role_view["transition_pathway"] = role_view.apply(
+        lambda x: "Redesign + reskill" if x.task_exposure >= 70 else ("Augment + build skills" if x.task_exposure >= 50 else "Human-led + AI enablement"), axis=1
+    )
+    role_view = role_view.sort_values("transition_intensity", ascending=False)
+    role_view = role_view[role_view.job_title.isin(emp.job_title.unique())]
+    total_people = int(role_view.employees.sum())
+    high_change_roles = role_view[role_view.task_exposure >= 70]
+    metric_row([
+        ("Roles modelled", f"{len(role_view):,}", None),
+        ("Employees represented", f"{total_people:,}", "Role-level aggregate"),
+        ("High-change roles", f"{len(high_change_roles):,}", "70%+ task exposure"),
+        ("Avg automation potential", f"{role_view.automation.mean():.1f}%", "Task mix estimate"),
+    ])
+    st.markdown("#### Role redesign and task composition")
+    c1, c2 = st.columns(2)
+    with c1:
+        st.plotly_chart(px.bar(role_view.head(15), x="transition_intensity", y="job_title", orientation="h", color="transition_pathway", title="Roles with highest modelled transition intensity"), use_container_width=True)
+    with c2:
+        task_mix = role_view[["automation", "augmentation", "human_led"]].mean().rename({"automation":"Automation","augmentation":"AI augmentation","human_led":"Human-led"}).reset_index()
+        task_mix.columns = ["Task pathway", "Share"]
+        st.plotly_chart(px.pie(task_mix, names="Task pathway", values="Share", title="Illustrative enterprise task mix"), use_container_width=True)
+    st.caption("Task potential is a synthetic estimate based on role exposure and a common task library. It is not a prediction that a role or employee will be eliminated.")
+    st.markdown("#### Role-level transition register")
+    st.dataframe(role_view.rename(columns={
+        "job_title":"Role", "employees":"Employees", "task_exposure":"Task exposure %",
+        "automation":"Automation potential %", "augmentation":"AI augmentation %",
+        "human_led":"Human-led share %", "transition_pathway":"Suggested pathway"
+    }), use_container_width=True, hide_index=True)
+    st.markdown("#### Reskilling and redeployment scenario")
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        exposure_threshold = st.slider("Exposure threshold for transition cohort", 50, 90, 70, 5, key="wt_threshold")
+    with c2:
+        participation = st.slider("Reskilling participation", 10, 100, 70, 5, key="wt_participation")
+    with c3:
+        redeployment = st.slider("Successful redeployment rate", 0, 100, 60, 5, key="wt_redeployment")
+    cohort_roles = role_view[role_view.task_exposure >= exposure_threshold]
+    cohort_employees = int(cohort_roles.employees.sum())
+    reskill_people = int(round(cohort_employees * participation / 100))
+    redeployed_people = int(round(reskill_people * redeployment / 100))
+    avg_gap = float(emp[emp.job_title.isin(cohort_roles.job_title)].ai_proficiency_1_5.mean()) if cohort_employees else 0
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Employees in transition roles", f"{cohort_employees:,}")
+    c2.metric("Reskilling cohort", f"{reskill_people:,}")
+    c3.metric("Potential redeployment cohort", f"{redeployed_people:,}")
+    c4.metric("Current AI proficiency", f"{avg_gap:.2f}/5" if cohort_employees else "N/A")
+    st.markdown("#### Capability priorities")
+    priority_skills = skills.groupby("skill", as_index=False).agg(
+        demand=("demand_index", "mean"), supply=("supply_index", "mean"), gap=("gap_index", "mean")
+    ).sort_values("gap", ascending=False)
+    st.plotly_chart(px.bar(priority_skills.head(10), x="gap", y="skill", orientation="h", title="Enterprise capability gaps to address during transition"), use_container_width=True)
+    st.warning("The cohort is a role-level planning estimate, not a list of people to select for action. Validate task maps with role owners, involve employees and managers, assess adjacent skills, and make all employment decisions through separate fair and lawful human processes.")
+    export = role_view.copy()
+    export["reskilling_participation_pct"] = participation
+    export["redeployment_rate_pct"] = redeployment
+    export["exposure_threshold_pct"] = exposure_threshold
+    st.download_button("Download role transition model", export.to_csv(index=False).encode("utf-8"), "role_transition_model.csv", "text/csv")
+
 else:
     st.subheader("Synthetic data explorer")
     st.write("Download and inspect the complete simulated company datasets. No external system connections are required or expected for this demonstration.")
-    datasets={"employees":employees,"ai_adoption_trend":trend,"ai_use_cases":usecases,"requisitions":reqs,"hr_operations":hr_ops,"skills_gap":skills,"ai_risk_register":risks}
+    datasets={"employees":employees,"ai_adoption_trend":trend,"ai_use_cases":usecases,"requisitions":reqs,"hr_operations":hr_ops,"skills_gap":skills,"ai_risk_register":risks,"role_task_architecture":role_tasks}
     for name,df in datasets.items():
         with st.expander(f"{name} · {len(df):,} rows"):
             st.dataframe(df.head(250),use_container_width=True,hide_index=True)
