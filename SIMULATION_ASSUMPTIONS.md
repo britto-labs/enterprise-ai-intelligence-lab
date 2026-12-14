@@ -107,3 +107,12 @@ Benefit types remain separate:
 - Implementation and run costs shown in the scenario do not constitute a complete total-cost-of-ownership model.
 
 The scenario outputs are not additive where initiatives overlap. For example, reskilling deployment and bench utilisation may describe the same capacity. A production implementation must add unique benefit IDs, initiative ownership, baseline periods, counterfactual methods, evidence references, full costs, Finance approvals and actuals.
+
+
+## Industry archetype assumptions
+
+The first release offers four industry contexts. A deterministic seed makes each industry selection reproducible. Industry profiles alter vocabulary and composition of departments, roles, business units, AI workflows, operational processes, skills, risk examples and service lines. They also apply illustrative multipliers to salary, AI task exposure and delivery cost, plus ranges for case cost, automation coverage and capacity-value rates.
+
+These parameters demonstrate how the same executive framework can be translated into industry language and different operating economics. They are not sourced industry benchmarks and must not be represented as average salaries, automation rates, cost per case, productivity rates or typical margins. Calibrate to a named geography, subsector, company size, workforce mix and validated source data before external comparison.
+
+Healthcare use cases are framed as administrative, operational or clinician-support applications. Human clinical accountability, patient safety, privacy, regulatory requirements and validation remain mandatory.
