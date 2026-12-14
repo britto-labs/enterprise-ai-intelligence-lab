@@ -7,12 +7,14 @@ WORKSPACES = [
     "Workforce intelligence",
     "Talent acquisition",
     "HR operations",
+    "HR function intelligence",
     "Productivity & economics",
     "Adoption & governance",
     "Strategic scenario planning",
     "Workforce transformation",
     "Business & workforce planning",
     "Data architecture",
+    "Admin: usage analytics",
 ]
 
 def test_app_renders_without_exceptions():
@@ -76,3 +78,45 @@ def test_industry_profiles_are_distinct_and_complete():
         assert set(employees_i.department.unique()).issubset(set(INDUSTRY_PROFILES[industry]["departments"]))
         department_signatures.add(tuple(sorted(employees_i.department.unique())))
     assert len(department_signatures) == 4
+
+def test_hr_function_catalog_covers_enterprise_hr_domains():
+    from hr_function_catalog import HR_FUNCTIONS
+    required = {
+        "HR strategy, governance & operating model",
+        "Workforce planning & analytics",
+        "Organisation design & job architecture",
+        "Talent acquisition & recruitment",
+        "Onboarding & employee integration",
+        "HR operations & shared services",
+        "Payroll & time administration",
+        "Total rewards & compensation",
+        "Benefits & wellbeing",
+        "Performance & goal management",
+        "Learning, development & capability",
+        "Talent management & succession",
+        "Career, internal mobility & redeployment",
+        "Employee experience, engagement & culture",
+        "Employee relations & workplace investigations",
+        "Diversity, equity, inclusion & belonging",
+        "HR compliance, labour relations & policy",
+        "HR technology, HRIS & digital employee experience",
+        "People analytics & insights",
+        "Offboarding, separation & alumni",
+        "Global mobility & immigration",
+        "Contingent workforce & vendor management",
+        "HR business partnering & change",
+    }
+    assert required.issubset(HR_FUNCTIONS)
+    assert len(HR_FUNCTIONS) >= 23
+    for name, item in HR_FUNCTIONS.items():
+        assert item["mandate"]
+        assert len(item["processes"]) >= 4
+        assert len(item["kpis"]) >= 4
+        assert len(item["sources"]) >= 3
+
+def test_hr_function_workspace_renders_without_exceptions():
+    app = AppTest.from_file("../app.py").run(timeout=90)
+    app.radio[0].set_value("HR function intelligence").run(timeout=90)
+    assert not app.exception, [e.message for e in app.exception]
+    rendered = " ".join([x.value for x in app.markdown])
+    assert "complete HR operating model" in rendered

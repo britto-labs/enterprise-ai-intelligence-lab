@@ -6,6 +6,9 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 from industry_profiles import INDUSTRY_PROFILES, apply_industry_profile
+from hr_function_catalog import HR_FUNCTIONS
+from usage_analytics import track_dashboard_usage, get_usage_summary
+import hmac
 
 st.set_page_config(page_title="Enterprise AI Transformation Intelligence | Executive Workforce Office", page_icon="🧠", layout="wide")
 
@@ -242,8 +245,11 @@ with st.sidebar:
     level_opts=["All"]+sorted(employees.level.unique())
     level=st.selectbox("Seniority",level_opts)
     st.divider()
-    page=st.radio("CHRO workspaces",["Executive scorecard","Enterprise value realisation","Workforce intelligence","Talent acquisition","HR operations","Productivity & economics","Adoption & governance","Strategic scenario planning","Workforce transformation","Business & workforce planning","Data architecture"])
+    page=st.radio("CHRO workspaces",["Executive scorecard","Enterprise value realisation","Workforce intelligence","Talent acquisition","HR operations","HR function intelligence","Productivity & economics","Adoption & governance","Strategic scenario planning","Workforce transformation","Business & workforce planning","Data architecture","Admin: usage analytics"])
     st.caption(f"{industry} industry archetype · 1,200 synthetic workforce records · reproducible model version")
+
+if not page.startswith("Admin:"):
+    track_dashboard_usage(industry, page)
 
 emp=employees.copy()
 if unit!="All": emp=emp[emp.business_unit==unit]
@@ -839,6 +845,88 @@ elif page=="Business & workforce planning":
     st.download_button("Download three-year workforce plan",projection.to_csv(index=False).encode("utf-8"),"three_year_workforce_plan.csv","text/csv")
     st.download_button("Download scenario comparison",compare_df.to_csv(index=False).encode("utf-8"),"workforce_scenario_comparison.csv","text/csv")
     st.warning("This is a simplified capacity-planning model. Revenue growth is used as a proxy for delivery demand; role mix, project duration, pricing, contract terms, attrition, skills, location, ramp time and cash costs are not yet modelled in this version. A capacity gap is not automatically a hiring approval, and a surplus is not a redundancy recommendation.")
+
+elif page=="HR function intelligence":
+    st.subheader("Enterprise HR function architecture")
+    explain(
+        "Start here: inspect the complete HR operating model",
+        "This workspace maps the full HR function from strategy and workforce planning through talent, rewards, employee relations, technology, analytics and exit. It is a function architecture and KPI catalogue; it does not imply that every source system is connected or every metric is currently measured.",
+        "Coverage labels distinguish existing synthetic workspaces, partial synthetic proxies and function blueprints that need source-system integration.",
+        "Use the selected function to identify its mandate, core processes, decision metrics and authoritative data sources."
+    )
+    coverage = pd.DataFrame([{
+        "HR function": name,
+        "Domain": item["domain"],
+        "Coverage": item["coverage"],
+        "KPI definitions": len(item["kpis"]),
+    } for name,item in HR_FUNCTIONS.items()])
+    c1,c2,c3=st.columns(3)
+    c1.metric("HR functions mapped",len(HR_FUNCTIONS))
+    c2.metric("KPI definitions catalogued",sum(len(x["kpis"]) for x in HR_FUNCTIONS.values()))
+    c3.metric("Industry context",industry)
+    st.markdown("### Function coverage map")
+    st.dataframe(coverage,use_container_width=True,hide_index=True)
+    selected_function=st.selectbox("Explore an HR function",list(HR_FUNCTIONS.keys()))
+    detail=HR_FUNCTIONS[selected_function]
+    st.markdown(f"### {selected_function}")
+    st.caption(f'{detail["domain"]} · {detail["coverage"]}')
+    st.write(detail["mandate"])
+    left,right=st.columns(2)
+    with left:
+        st.markdown("#### Core processes")
+        for process in detail["processes"]:
+            st.markdown(f"- {process}")
+    with right:
+        st.markdown("#### Decision-grade KPIs")
+        for kpi in detail["kpis"]:
+            st.markdown(f"- {kpi}")
+    st.markdown("#### Required source systems and evidence")
+    st.write(" · ".join(detail["sources"]))
+    st.info("A KPI listed here is a recommended measure, not a live result. Connect the named source systems, define ownership and denominators, validate data quality, and only then promote it to a measured dashboard metric.")
+    st.markdown("### Recommended HR data foundation")
+    st.write("Build a governed people data layer with effective-dated employee and position records, organisation hierarchy, lifecycle events, requisition-stage events, payroll facts, learning and skills observations, performance cycles, rewards, benefits, case histories, engagement results, mobility events and finance-approved cost/value records. Use pseudonymous keys, role-based access and purpose limitation.")
+    st.download_button("Download HR function catalogue",coverage.to_csv(index=False).encode("utf-8"),file_name="enterprise_hr_function_coverage.csv",mime="text/csv")
+
+elif page=="Admin: usage analytics":
+    st.subheader("Dashboard usage analytics · Admin")
+    st.write("Historical visits, anonymous unique visitors, workspace popularity and industry selection. HR records and employee-level data are not sent to this analytics service.")
+    try:
+        admin_password=str(st.secrets.get("admin",{}).get("password","")).strip()
+    except Exception:
+        admin_password=""
+    if not admin_password:
+        st.warning("Admin analytics is locked until an admin password is configured in Streamlit secrets. See ANALYTICS_SETUP.md.")
+    else:
+        entered=st.text_input("Admin password",type="password")
+        if not hmac.compare_digest(entered,admin_password):
+            st.info("Enter the configured admin password to view historical usage.")
+        else:
+            days=st.selectbox("Reporting period (days)",[7,30,90,365],index=1)
+            result,error=get_usage_summary(days)
+            if error:
+                st.warning(error)
+                st.markdown("Configure the PostHog project and server-side credentials as described in ANALYTICS_SETUP.md.")
+            else:
+                summary=result["summary"][0] if result["summary"] else [0,0,0]
+                a,b,c=st.columns(3)
+                a.metric("Dashboard views",f"{int(summary[0]):,}")
+                b.metric("Unique visitors",f"{int(summary[1]):,}")
+                c.metric("Workspace views",f"{int(summary[2]):,}")
+                daily=pd.DataFrame(result["daily"],columns=["Date","Views","Visitors"])
+                if not daily.empty:
+                    daily["Date"]=pd.to_datetime(daily["Date"])
+                    st.markdown("### Historical traffic")
+                    st.line_chart(daily.set_index("Date")[["Views","Visitors"]])
+                workspaces=pd.DataFrame(result["workspace"],columns=["Workspace","Views"])
+                industries=pd.DataFrame(result["industry"],columns=["Industry","Views"])
+                x,y=st.columns(2)
+                with x:
+                    st.markdown("### Most viewed workspaces")
+                    st.dataframe(workspaces,use_container_width=True,hide_index=True)
+                with y:
+                    st.markdown("### Visits by industry")
+                    st.dataframe(industries,use_container_width=True,hide_index=True)
+                st.caption("Visitors are anonymous browser identifiers, not verified people. Counts depend on analytics consent, browser storage and tracking configuration.")
 
 else:
     st.subheader("Data architecture & model transparency")
