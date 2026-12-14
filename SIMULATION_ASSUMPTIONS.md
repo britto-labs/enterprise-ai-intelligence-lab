@@ -82,3 +82,12 @@ The Workforce Transformation workspace groups roles into planning pathways:
 - **Human-led + AI enablement:** preserve human judgement/accountability while using AI for bounded support.
 
 The scenario controls estimate role-level transition cohort size, reskilling participation and potential redeployment. They do not identify individuals, forecast layoffs, or recommend employment actions. Validate role task maps with role owners and employees before treating them as an operating model.
+
+
+## Business and workforce planning assumptions
+
+The planning workspace adds 90 synthetic project records. Each project includes a business unit, client segment, service line, monthly revenue, monthly delivery cost, billable headcount, utilisation, bench FTE, delivery demand FTE, AI enablement and a project-health label.
+
+The scenario model applies the selected annual revenue growth rate as a proxy for delivery-demand growth. It estimates productivity capacity as delivery demand multiplied by the productivity improvement and realisation assumptions. Redeployed capacity is the productivity capacity multiplied by the redeployment assumption. An additional capacity buffer is then applied to the net capacity requirement.
+
+Available supply is approximated as billable headcount plus modelled bench FTE. The output shows indicative capacity gaps or surpluses. It does not yet model role/skill mix, attrition, project start and end dates, pricing changes, contract terms, hiring ramp time, geographic constraints, or cash savings. The scenario comparison is an illustrative set of Base, Moderate AI and Accelerated AI assumptions, not a prediction.
