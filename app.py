@@ -203,6 +203,61 @@ elif page=="Adoption & governance":
     st.plotly_chart(px.bar(gap,x="business_unit",y="size",color="ai_training_status",title="Training status by business unit"),use_container_width=True)
     st.caption("Governance fields are simulated and illustrate the type of control evidence a CHRO should review.")
 
+
+elif page=="Scenario simulator":
+    st.subheader("CHRO scenario simulator")
+    st.write("Change assumptions and explore how a hypothetical AI transformation programme could affect capacity, reskilling demand and investment. These are scenarios, not forecasts.")
+    c1,c2=st.columns(2)
+    with c1:
+        adoption_target=st.slider("Target active AI adoption",20,100,65,5,format="%d%%")
+        productivity_realisation=st.slider("Share of modelled time saving realised",10,90,50,5,format="%d%%")
+        redeployment_rate=st.slider("Released capacity redeployed",0,100,70,5,format="%d%%")
+    with c2:
+        reskill_participation=st.slider("High-exposure employees included in reskilling",10,100,70,5,format="%d%%")
+        training_cost=st.number_input("Reskilling investment per employee (₹)",min_value=1000,max_value=100000,value=15000,step=1000)
+        planning_horizon=st.selectbox("Planning horizon",["12 months","24 months","36 months"])
+    high_exposure=emp[emp.ai_task_exposure_pct>=70]
+    target_reskill=int(len(high_exposure)*reskill_participation/100)
+    observed_adoption=max(1,float(usecases.adoption_pct.mean()))
+    full_adoption_hours=float(usecases.hours_released_month.sum())/(observed_adoption/100)
+    scenario_hours=full_adoption_hours*(adoption_target/100)*(productivity_realisation/100)
+    redeployed_hours=scenario_hours*(redeployment_rate/100)
+    fte_capacity=redeployed_hours/160
+    avg_hourly_cost=float(emp.annual_ctc_lakh.mean())*100000/2080 if len(emp) else 0
+    capacity_value_lakh=redeployed_hours*12*avg_hourly_cost/100000
+    horizon_months=int(planning_horizon.split()[0])
+    investment_lakh=target_reskill*training_cost/100000
+    st.markdown("#### Modelled workforce and investment")
+    c1,c2,c3,c4=st.columns(4)
+    c1.metric("Employees in scope",f"{len(emp):,}")
+    c2.metric("High-exposure employees",f"{len(high_exposure):,}")
+    c3.metric("Reskilling cohort",f"{target_reskill:,}")
+    c4.metric("Training investment",f"₹{investment_lakh:,.1f}L")
+    st.markdown("#### Modelled operating outcomes")
+    c1,c2,c3,c4=st.columns(4)
+    c1.metric("Hours released / month",f"{scenario_hours:,.0f}")
+    c2.metric("Capacity redeployed",f"{redeployed_hours:,.0f} hrs/mo")
+    c3.metric("FTE-equivalent capacity",f"{fte_capacity:,.1f}")
+    c4.metric("Annualised capacity value",f"₹{capacity_value_lakh:,.1f}L")
+    fig=go.Figure()
+    fig.add_trace(go.Bar(name="Released hours",x=["Monthly capacity"],y=[scenario_hours]))
+    fig.add_trace(go.Bar(name="Redeployed hours",x=["Monthly capacity"],y=[redeployed_hours]))
+    fig.update_layout(barmode="group",title="Released vs redeployed capacity",yaxis_title="Hours per month")
+    st.plotly_chart(fig,use_container_width=True)
+    st.markdown("#### CHRO interpretation")
+    st.write(f"Under these assumptions, the selected population could release approximately **{scenario_hours:,.0f} hours per month**, of which **{redeployed_hours:,.0f} hours** are assumed to be redeployed. That is approximately **{fte_capacity:,.1f} FTE-equivalents of capacity**, not a headcount reduction.")
+    st.write(f"The model identifies **{target_reskill:,} employees** for a notional reskilling cohort, with an estimated programme investment of **₹{investment_lakh:,.1f} lakh** over a {horizon_months}-month planning horizon.")
+    st.warning("Do not interpret FTE-equivalent capacity as roles to remove. Value should be realised through growth, service improvement, reduced backlog, quality, redeployment or avoided future hiring. Validate time studies, output quality, demand and finance assumptions before using these figures in a business case.")
+    assumptions=pd.DataFrame([
+        ["Target active AI adoption",adoption_target,"% of eligible workforce"],
+        ["Productivity saving realised",productivity_realisation,"% of modelled gross hours"],
+        ["Capacity redeployed",redeployment_rate,"% of released hours"],
+        ["High-exposure reskilling participation",reskill_participation,"% of employees with 70%+ task exposure"],
+        ["Reskilling investment per employee",training_cost,"INR"],
+        ["Planning horizon",planning_horizon,"months"]
+    ],columns=["assumption","value","unit"])
+    st.download_button("Download scenario assumptions",assumptions.to_csv(index=False).encode("utf-8"),"scenario_assumptions.csv","text/csv")
+
 else:
     st.subheader("Synthetic data explorer")
     st.write("Download and inspect the complete simulated company datasets. No external system connections are required or expected for this demonstration.")
