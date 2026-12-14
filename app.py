@@ -5,6 +5,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+from industry_profiles import INDUSTRY_PROFILES, apply_industry_profile
 
 st.set_page_config(page_title="Enterprise AI Transformation Intelligence | Executive Workforce Office", page_icon="🧠", layout="wide")
 
@@ -226,7 +227,12 @@ def build_enterprise_dataset(seed=42):
     risks=pd.DataFrame(risks)
     return employees,trend,usecases,reqs,hr_ops,skills,risks,role_tasks,projects
 
-employees,trend,usecases,reqs,hr_ops,skills,risks,role_tasks,projects=build_enterprise_dataset()
+with st.sidebar:
+    st.header("Industry context")
+    industry = st.selectbox("Select industry", list(INDUSTRY_PROFILES.keys()), index=0,
+        help="Switches the workforce, role taxonomy, AI use cases, processes, skills, risks, service lines and illustrative economics to an industry archetype.")
+    st.caption("Industry archetype · synthetic planning model")
+employees,trend,usecases,reqs,hr_ops,skills,risks,role_tasks,projects = apply_industry_profile(build_enterprise_dataset(), industry)
 with st.sidebar:
     st.header("Organisation filters")
     unit_opts=["All"]+sorted(employees.business_unit.unique())
@@ -237,7 +243,7 @@ with st.sidebar:
     level=st.selectbox("Seniority",level_opts)
     st.divider()
     page=st.radio("CHRO workspaces",["Executive scorecard","Enterprise value realisation","Workforce intelligence","Talent acquisition","HR operations","Productivity & economics","Adoption & governance","Strategic scenario planning","Workforce transformation","Business & workforce planning","Data architecture"])
-    st.caption("Enterprise planning dataset · 1,200 workforce records · reproducible model version")
+    st.caption(f"{industry} industry archetype · 1,200 synthetic workforce records · reproducible model version")
 
 emp=employees.copy()
 if unit!="All": emp=emp[emp.business_unit==unit]
