@@ -16,7 +16,9 @@ The application uses an internally consistent synthetic enterprise dataset. Fina
 8. **Strategic scenario planning** — adjust AI adoption, productivity realisation, capacity redeployment, reskilling participation and training investment.
 9. **Workforce transformation** — model role task composition, automation and augmentation potential, role redesign pathways, reskilling cohorts, capability priorities and potential redeployment.
 10. **Business & workforce planning** — inspect synthetic project economics, utilisation, delivery demand, AI productivity, capacity gaps and three-year scenarios.
-11. **Data architecture** — inspect and download the underlying model datasets, definitions and assumptions as CSV.
+11. **HR function intelligence** — map 23 HR functions, core processes, KPI definitions and source-system requirements across the complete HR operating model. Coverage labels distinguish synthetic modelled workspaces from partial proxies and function blueprints.
+12. **Data architecture** — inspect and download the underlying model datasets, definitions and assumptions as CSV.
+13. **Admin: usage analytics** — optional PostHog reporting for historical anonymous visitors, dashboard/workspace views, daily trends and industry selection. Requires explicit secrets configuration and admin access.
 
 ## Guided leadership interpretation
 
@@ -109,3 +111,19 @@ The left-hand **Select industry** control switches the dashboard across four syn
 The selector changes workforce role and department vocabulary, business units, AI workflow examples, people-service processes, skill priorities, risk-register language, project service lines and selected economic assumptions. The same executive workspaces remain available so leaders can compare transformation questions across sectors.
 
 **Important:** these are synthetic industry archetypes, not industry benchmark datasets. Salaries, unit economics, automation ranges and productivity rates are illustrative calibration assumptions, not sourced market averages. Healthcare examples are administrative, operational or clinician-support scenarios and do not authorise autonomous clinical decisions. Replace assumptions with country-, subsector- and company-specific evidence before using outputs as targets or financial claims.
+
+
+## Enterprise-wide HR function coverage
+
+The HR function intelligence workspace maps 23 domains: HR strategy and governance; workforce planning; organisation design and job architecture; talent acquisition; onboarding; HR operations/shared services; payroll; total rewards; benefits and wellbeing; performance; learning and development; talent and succession; career and internal mobility; employee experience and engagement; employee relations; DEI; HR compliance and labour relations; HR technology; people analytics; offboarding; global mobility; contingent workforce; and HR business partnering/change.
+
+Each function includes a mandate, core processes, decision KPI catalogue and required source systems. Coverage is explicitly labelled:
+- **Modelled workspace:** synthetic records and calculations exist in the prototype.
+- **Partial proxy:** related synthetic data exists, but it is not a complete function-level operating dataset.
+- **Blueprint:** KPI and process architecture is defined; source data and integrations are still required.
+
+This is the full function map, not a claim that every function is already instrumented with real company data. See `hr_function_catalog.py` and the downloadable coverage matrix in the app.
+
+## Historical dashboard usage
+
+Optional PostHog integration tracks anonymous dashboard and workspace views, with autocapture, person profiles and session replay disabled. Admin reporting is password-gated and uses a server-side PostHog Personal API Key. Configure it using [ANALYTICS_SETUP.md](ANALYTICS_SETUP.md). Historical collection begins only after configuration; prior traffic cannot be backfilled.
