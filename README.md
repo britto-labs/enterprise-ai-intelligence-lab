@@ -12,7 +12,8 @@ This is not a public AI market dashboard. It is an organisational decision-suppo
 4. **HR operations** — HR service volumes, automation coverage, SLA achievement, cycle-time change and capacity released.
 5. **Productivity & economics** — AI use-case portfolio, adoption, time reduction, capacity released, modelled capacity value and run cost.
 6. **Adoption & governance** — user segments, training completion, risk register, human oversight and responsible AI controls.
-7. **Data explorer** — inspect and download every synthetic source dataset as CSV.
+7. **Scenario simulator** — adjust AI adoption, productivity realisation, capacity redeployment, reskilling participation and training investment; inspect modelled workforce capacity and investment outcomes.
+8. **Data explorer** — inspect and download every synthetic source dataset as CSV.
 
 ## Demonstration organisation and data
 
@@ -56,19 +57,22 @@ streamlit run app.py
 - AI-assisted recruiting should be evaluated for validity, fairness, explainability, human review and candidate experience.
 - Internal company KPIs require validated source systems, clear denominators, owners and refresh cadence.
 
-## Production data integration roadmap
+## Simulation-first design
 
-Replace synthetic datasets with governed extracts from:
-- HRIS / HCM: employee, organisation, job, grade, location, manager, compensation and movement.
-- ATS / CRM: requisitions, candidates, stages, recruiter activity, placements and client accounts.
-- PSA / ERP / project systems: project allocation, utilisation, delivery margin, revenue and time entry.
-- Finance: AI licences, implementation costs, vendor costs, verified savings and cost avoidance.
-- ITSM / HR case management: ticket volume, category, resolution time, SLA and self-service deflection.
-- LMS / skills platform: learning enrolment, completion, assessment, proficiency and skill inventory.
-- AI platforms: eligible users, active users, frequency, approved tools, workflow usage and audit logs.
-- Governance register: use-case owner, purpose, data classification, risk assessment, approval, human oversight and monitoring evidence.
+This project intentionally requires **no live HRIS, ATS, payroll, finance, LMS, ITSM or AI-platform connections**. The organisation, people, workflows, hiring activity, skills, financial assumptions, adoption patterns and governance records are all modelled sample data.
 
-Production integration should use pseudonymous employee keys, role-based access, data minimisation, retention controls and a documented metric dictionary.
+The sample organisation is designed to be internally coherent and reproducible. Use the dashboard filters and Scenario Simulator to explore hypothetical CHRO decisions. Download the generated CSVs and scenario assumptions from the app.
+
+The simulation is a demonstration and decision-support sandbox, not a forecast, benchmark, audited business case or basis for individual employment decisions. Every metric should be read with its assumptions and limitations.
+
+## Simulation roadmap
+
+- Expand the synthetic organisation to include project delivery, utilisation, revenue, client profitability and contingent workforce economics.
+- Add baseline / moderate / accelerated AI transformation scenarios.
+- Add role-family task decomposition, redeployment pathways and skill adjacency.
+- Add talent supply-demand planning, hiring demand scenarios and recruiter capacity modelling.
+- Add a multi-year transformation investment model separating run cost, implementation cost, capacity value, cost avoidance and realised savings.
+- Add scenario comparison and exportable CHRO board packs.
 
 ## Licence
 
