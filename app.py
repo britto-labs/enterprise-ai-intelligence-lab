@@ -6,17 +6,17 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-st.set_page_config(page_title="Enterprise AI Transformation | CHRO Intelligence", page_icon="🧠", layout="wide")
+st.set_page_config(page_title="Enterprise AI Transformation Intelligence | Executive Workforce Office", page_icon="🧠", layout="wide")
 st.title("Enterprise AI Transformation Intelligence")
-st.caption("A CHRO decision system for workforce transformation, talent, HR operations, productivity, adoption and responsible AI.")
-st.info("DEMO ENVIRONMENT · All employee, financial, operational and AI adoption records are synthetic. They are designed to be internally consistent and are not actual company results.")
+st.caption("Executive decision intelligence across workforce strategy, talent, operating performance, AI value realisation and responsible transformation.")
+st.info("DATA & MODEL DISCLOSURE · This environment uses a governed, internally consistent synthetic enterprise dataset for illustration. Figures are not connected to live company systems and must not be represented as actual operating or financial results.")
 
 st.markdown("""
-**A guided leadership dashboard.** Every workspace explains what you are seeing, what it means, why it matters and what leaders should do next. You do not need prior knowledge of HR analytics, AI or finance. All figures are simulated examples.
+**An executive decision environment.** Each workspace connects operating signals to business implications, leadership choices and measurable actions. Financial values are presented in US dollars (USD); all underlying records are synthetic and illustrative.
 """)
 
 @st.cache_data
-def build_demo_data(seed=42):
+def build_enterprise_dataset(seed=42):
     r = random.Random(seed)
     units = ["Technology Services", "IT Consulting", "Staffing & Recruitment", "Managed Services", "Corporate Functions"]
     depts = {
@@ -53,28 +53,28 @@ def build_demo_data(seed=42):
     for i in range(1,1201):
         unit=r.choice(units); dept=r.choice(depts[unit]); role=r.choice(roles[dept]); level=r.choices(levels,[.30,.25,.20,.14,.08,.03])[0]
         exp=max(0, round(r.gauss({"Associate":1.5,"Senior Associate":3.5,"Lead":6,"Manager":9,"Senior Manager":12,"Director":16}[level],1.6),1))
-        salary_base={"Associate":5.5,"Senior Associate":8.5,"Lead":13,"Manager":19,"Senior Manager":27,"Director":38}[level]
-        salary=round(max(3.2,r.gauss(salary_base, salary_base*.17)),2)
+        salary_base={"Associate":55000,"Senior Associate":85000,"Lead":130000,"Manager":190000,"Senior Manager":270000,"Director":380000}[level]
+        salary=round(max(32000,r.gauss(salary_base, salary_base*.17)),0)
         ai_exposure=r.randint(25,95) if dept not in ["Legal & Compliance"] else r.randint(15,65)
         ai_skill=r.randint(1,5); training=r.choice(["Completed","Completed","In progress","Not started"])
         usage=r.choices(["Power user","Regular","Occasional","Not active"],[.14,.36,.30,.20])[0]
-        rows.append({"employee_id":f"EMP{i:04d}","employee_name":f"{r.choice(first)} {r.choice(last)}","business_unit":unit,"department":dept,"job_title":role,"level":level,"location":r.choice(cities),"employment_type":r.choices(["Permanent","Contract"],[.78,.22])[0],"tenure_years":exp,"annual_ctc_lakh":salary,"ai_task_exposure_pct":ai_exposure,"ai_proficiency_1_5":ai_skill,"ai_training_status":training,"ai_usage_segment":usage,"manager_id":f"MGR{r.randint(1,95):03d}","performance_rating":r.choices([2,3,4,5],[.08,.34,.45,.13])[0],"critical_skill_gap":r.choice(["GenAI","Cloud","Data Engineering","Cybersecurity","AI Governance","None"])})
+        rows.append({"employee_id":f"EMP{i:04d}","employee_name":f"{r.choice(first)} {r.choice(last)}","business_unit":unit,"department":dept,"job_title":role,"level":level,"location":r.choice(cities),"employment_type":r.choices(["Permanent","Contract"],[.78,.22])[0],"tenure_years":exp,"annual_salary_usd":salary,"ai_task_exposure_pct":ai_exposure,"ai_proficiency_1_5":ai_skill,"ai_training_status":training,"ai_usage_segment":usage,"manager_id":f"MGR{r.randint(1,95):03d}","performance_rating":r.choices([2,3,4,5],[.08,.34,.45,.13])[0],"critical_skill_gap":r.choice(["GenAI","Cloud","Data Engineering","Cybersecurity","AI Governance","None"])})
     employees=pd.DataFrame(rows)
     # Monthly adoption / economics series
     months=pd.date_range(end=pd.Timestamp.today().replace(day=1),periods=12,freq="MS")
     trend=[]
     for j,m in enumerate(months):
         active=min(.24+j*.043+r.uniform(-.018,.018),.72)
-        trend.append({"month":m,"active_users_pct":round(active*100,1),"training_completion_pct":round(min(32+j*4.2+r.uniform(-2,2),82),1),"hours_released":int(950+j*410+r.randint(-100,100)),"verified_savings_lakh":round(max(0,j*3.8+r.uniform(-2,2)),1),"ai_spend_lakh":round(7.5+j*1.1,1)})
+        trend.append({"month":m,"active_users_pct":round(active*100,1),"training_completion_pct":round(min(32+j*4.2+r.uniform(-2,2),82),1),"hours_released":int(950+j*410+r.randint(-100,100)),"verified_savings_usd":round(max(0,j*45000+r.uniform(-20000,20000)),0),"ai_spend_usd":round(75000+j*11000,0)})
     trend=pd.DataFrame(trend)
     # Use-case portfolio
     workflows=["Resume parsing & matching","Candidate sourcing","Recruiter call summaries","Job description drafting","Interview scheduling","Code generation & review","Test case generation","Incident triage","Knowledge search","Employee query resolution","Payroll exception checks","Invoice processing","Proposal drafting","Sales research","Learning recommendations"]
     owners=["Talent Acquisition","Engineering","IT Operations","HR Operations","Finance","Sales"]
     cases=[]
     for i,w in enumerate(workflows,1):
-        base=r.randint(500,7000); reduction=r.uniform(.12,.62); adoption=r.uniform(.28,.94); cost=r.randint(1,18)
-        released=round(base*reduction*adoption,1); rate=r.uniform(350,950)
-        cases.append({"use_case_id":f"AIU{i:02d}","use_case":w,"function":r.choice(owners),"status":r.choices(["In production","Pilot","Approved","Proposed"],[.48,.22,.18,.12])[0],"monthly_volume":base,"time_reduction_pct":round(reduction*100,1),"adoption_pct":round(adoption*100,1),"hours_released_month":released,"annualized_capacity_value_lakh":round(released*12*rate/100000,1),"annual_ai_cost_lakh":cost,"risk_tier":r.choice(["Low","Medium","High"]),"human_oversight":r.choice(["Required","Required","Sample review","Not defined"]),"owner":r.choice(owners)})
+        base=r.randint(500,7000); reduction=r.uniform(.12,.62); adoption=r.uniform(.28,.94); cost=r.randint(10000,180000)
+        released=round(base*reduction*adoption,1); rate=r.uniform(35,95)
+        cases.append({"use_case_id":f"AIU{i:02d}","use_case":w,"function":r.choice(owners),"status":r.choices(["In production","Pilot","Approved","Proposed"],[.48,.22,.18,.12])[0],"monthly_volume":base,"time_reduction_pct":round(reduction*100,1),"adoption_pct":round(adoption*100,1),"hours_released_month":released,"annualized_capacity_value_usd":round(released*12*rate,0),"annual_ai_cost_usd":cost,"risk_tier":r.choice(["Low","Medium","High"]),"human_oversight":r.choice(["Required","Required","Sample review","Not defined"]),"owner":r.choice(owners)})
     usecases=pd.DataFrame(cases)
     # TA requisitions and funnel
     reqs=[]
@@ -87,7 +87,7 @@ def build_demo_data(seed=42):
     ops=[]
     for p in processes:
         vol=r.randint(300,1800); auto=r.uniform(.18,.82)
-        ops.append({"process":p,"monthly_cases":vol,"ai_automation_pct":round(auto*100,1),"sla_met_pct":round(r.uniform(86,99),1),"baseline_hours_per_case":round(r.uniform(.25,2.2),2),"current_hours_per_case":round(r.uniform(.12,1.6),2),"cost_per_case_inr":r.randint(120,850),"owner":"HR Operations"})
+        ops.append({"process":p,"monthly_cases":vol,"ai_automation_pct":round(auto*100,1),"sla_met_pct":round(r.uniform(86,99),1),"baseline_hours_per_case":round(r.uniform(.25,2.2),2),"current_hours_per_case":round(r.uniform(.12,1.6),2),"cost_per_case_usd":round(r.uniform(2,12),2),"owner":"HR Operations"})
     hr_ops=pd.DataFrame(ops)
     # Skills
     skill_names=["Generative AI","Prompt engineering","Python","Cloud architecture","Data engineering","Cybersecurity","Consultative selling","Stakeholder management","Talent intelligence","Change management","AI governance","Process mining"]
@@ -105,7 +105,7 @@ def build_demo_data(seed=42):
     client_segments = ["Enterprise", "Mid-market", "SMB", "Public sector"]
     for i in range(1, 91):
         bu = r.choice(units[:4])
-        revenue = r.randint(18, 220) * 100000
+        revenue = r.randint(22, 265) * 1000
         delivery_cost = revenue * r.uniform(0.58, 0.84)
         billable = r.randint(4, 48)
         utilisation = r.uniform(0.58, 0.91)
@@ -113,8 +113,8 @@ def build_demo_data(seed=42):
             "project_id": f"PRJ{i:03d}", "business_unit": bu,
             "client_segment": r.choice(client_segments),
             "service_line": r.choice(["Application development", "Cloud & infrastructure", "Consulting", "Staffing", "Managed services", "RPO"]),
-            "monthly_revenue_inr": round(revenue),
-            "monthly_delivery_cost_inr": round(delivery_cost),
+            "monthly_revenue_usd": round(revenue),
+            "monthly_delivery_cost_usd": round(delivery_cost),
             "billable_headcount": billable,
             "utilisation_pct": round(utilisation * 100, 1),
             "bench_fte": round(billable * (1 - utilisation), 1),
@@ -124,7 +124,7 @@ def build_demo_data(seed=42):
         })
     projects = pd.DataFrame(projects)
 
-    # Role task architecture: synthetic task mix for every role in the workforce.
+    # Role task architecture: modelled task mix for every role in the workforce.
     task_library = [
         ("Research and information synthesis", 0.78, 0.20),
         ("Routine documentation and reporting", 0.88, 0.10),
@@ -160,7 +160,7 @@ def build_demo_data(seed=42):
     risks=pd.DataFrame(risks)
     return employees,trend,usecases,reqs,hr_ops,skills,risks,role_tasks,projects
 
-employees,trend,usecases,reqs,hr_ops,skills,risks,role_tasks,projects=build_demo_data()
+employees,trend,usecases,reqs,hr_ops,skills,risks,role_tasks,projects=build_enterprise_dataset()
 with st.sidebar:
     st.header("Organisation filters")
     unit_opts=["All"]+sorted(employees.business_unit.unique())
@@ -170,8 +170,8 @@ with st.sidebar:
     level_opts=["All"]+sorted(employees.level.unique())
     level=st.selectbox("Seniority",level_opts)
     st.divider()
-    page=st.radio("CHRO workspaces",["Executive scorecard","Workforce intelligence","Talent acquisition","HR operations","Productivity & economics","Adoption & governance","Scenario simulator","Workforce transformation","Business & workforce planning","Data explorer"])
-    st.caption("Synthetic demo dataset · 1,200 employee records · reproducible seed")
+    page=st.radio("CHRO workspaces",["Executive scorecard","Workforce intelligence","Talent acquisition","HR operations","Productivity & economics","Adoption & governance","Strategic scenario planning","Workforce transformation","Business & workforce planning","Data architecture"])
+    st.caption("Enterprise planning dataset · 1,200 workforce records · reproducible model version")
 
 emp=employees.copy()
 if unit!="All": emp=emp[emp.business_unit==unit]
@@ -186,13 +186,13 @@ def metric_row(items):
 
 METRIC_HELP = {
 "Employees in scope":"Synthetic employee records included after current organisation filters.",
-"Employees":"Number of synthetic employee records in the selected population.",
+"Employees":"Number of workforce records in the selected population.",
 "Active AI users":"Share labelled Power user or Regular. Usage segment is not proof of proficiency or business impact.",
 "Power + regular users":"Share labelled Power user or Regular; occasional and inactive users are excluded.",
 "AI training completed":"Share marked Completed. Course completion does not prove applied skill.",
 "Training complete":"Share marked Completed. Completion does not prove competence or sustained adoption.",
 "Average task exposure":"Estimated share of work tasks potentially affected by AI. Not job-loss probability or employee performance.",
-"High task exposure":"Share with a synthetic exposure score of 70% or more. Planning flag only.",
+"High task exposure":"Share with a modelled task-exposure score of 70% or more. Planning flag only.",
 "Avg AI proficiency":"Illustrative average capability score on a 1–5 scale, not a formal assessment.",
 "Critical skill gap flagged":"Share with a named skill gap other than None; a potential capability-development signal.",
 "Hours released / month":"Estimated hours freed in a typical month. Not automatically cash savings or additional output.",
@@ -202,9 +202,9 @@ METRIC_HELP = {
 "Annual AI run cost":"Synthetic annual operating cost of the use cases shown.",
 "Modelled net capacity value":"Illustrative capacity value less modelled AI run cost; other costs may be excluded.",
 "Average adoption":"Simple average adoption across use cases; each use case receives equal weight.",
-"High-risk use cases":"Count labelled High risk in the synthetic portfolio; review controls before scaling.",
+"High-risk use cases":"Count labelled High risk in the AI portfolio; review controls before scaling.",
 "Requisitions":"Number of synthetic recruitment requisitions in scope.",
-"Open requisitions":"Number currently labelled Open in the simulated data.",
+"Open requisitions":"Number currently labelled Open in the modelled dataset.",
 "Avg days open":"Average age in days, not a true time-to-fill measure.",
 "AI-assisted reqs":"Share flagged AI-assisted; does not prove better speed, quality or fairness.",
 "Candidates sourced":"Total synthetic candidates sourced; volume is not suitability.",
@@ -252,7 +252,7 @@ def explain(title, plain, interpretation, action, limit=None):
 def metric_row(items):
     cols=st.columns(len(items))
     for c,(label,value,delta) in zip(cols,items):
-        c.metric(label,value,delta,help=METRIC_HELP.get(label,"Illustrative metric from synthetic data. See this page's interpretation notes."))
+        c.metric(label,value,delta,help=METRIC_HELP.get(label,"Illustrative metric from illustrative dataset. See this page's interpretation notes."))
 
 if page=="Executive scorecard":
     st.subheader("Enterprise AI transformation | CHRO view")
@@ -261,11 +261,11 @@ if page=="Executive scorecard":
     training=(emp.ai_training_status=="Completed").mean()*100
     exposure=emp.ai_task_exposure_pct.mean()
     monthly_hours=usecases.hours_released_month.sum()
-    annual_value=usecases.annualized_capacity_value_lakh.sum()
-    spend=usecases.annual_ai_cost_lakh.sum()
+    annual_value=usecases.annualized_capacity_value_usd.sum()
+    spend=usecases.annual_ai_cost_usd.sum()
     roi=(annual_value-spend)/spend*100 if spend else 0
     metric_row([("Employees in scope",f"{headcount:,}",None),("Active AI users",f"{active:.1f}%","Power + regular"),("AI training completed",f"{training:.1f}%",None),("Average task exposure",f"{exposure:.1f}%","Not job-loss risk")])
-    metric_row([("Hours released / month",f"{monthly_hours:,.0f}",None),("Annualised capacity value",f"₹{annual_value:,.1f}L","Modelled capacity value"),("AI portfolio spend",f"₹{spend:,.1f}L","Annual run cost"),("Indicative net value ratio",f"{roi:.0f}%","Not audited financial ROI")])
+    metric_row([("Hours released / month",f"{monthly_hours:,.0f}",None),("Annualised capacity value",f"${annual_value:,.0f}","Modelled capacity value"),("AI portfolio spend",f"${spend:,.0f}","Annual run cost"),("Indicative net value ratio",f"{roi:.0f}%","Not audited financial ROI")])
     c1,c2=st.columns(2)
     with c1: st.plotly_chart(px.line(trend,x="month",y=["active_users_pct","training_completion_pct"],markers=True,title="Adoption and training trajectory",labels={"value":"Percent","month":"Month","variable":"Measure"}),use_container_width=True)
     with c2: st.plotly_chart(px.bar(emp.groupby("business_unit",as_index=False).agg(headcount=("employee_id","count"),exposure=("ai_task_exposure_pct","mean")),x="business_unit",y="headcount",color="exposure",title="Workforce distribution and average task exposure"),use_container_width=True)
@@ -297,9 +297,9 @@ if page=="Executive scorecard":
     if float(top_skill.gap) >= 25:
         narrative.append((80 + float(top_skill.gap)/5, "Capability supply may constrain transformation", f"{top_skill['skill']} has the largest modelled demand-supply gap (index {float(top_skill.gap):.1f}).", f"Validate {top_skill['skill']} requirements against the business roadmap, then decide what to build internally, recruit or access through partners."))
     if len(open_reqs) and avg_open_age >= 35:
-        narrative.append((75 + avg_open_age/10, "Recruitment demand needs intervention", f"{len(open_reqs):,} open synthetic requisitions average {avg_open_age:.1f} days open in this business-unit scope.", "Segment aged roles by criticality and skill scarcity; agree hiring-manager response commitments and review sourcing conversion before adding recruiter capacity."))
+        narrative.append((75 + avg_open_age/10, "Recruitment demand needs intervention", f"{len(open_reqs):,} open modelled requisitions average {avg_open_age:.1f} days open in this business-unit scope.", "Segment aged roles by criticality and skill scarcity; agree hiring-manager response commitments and review sourcing conversion before adding recruiter capacity."))
     if low_adoption_cases >= 4:
-        narrative.append((70 + low_adoption_cases, "AI portfolio adoption is uneven", f"{low_adoption_cases} of {len(usecases)} simulated use cases have adoption below 50%.", "Identify workflow friction—fit, access, trust, training or quality—and fix or stop low-adoption use cases rather than counting licences."))
+        narrative.append((70 + low_adoption_cases, "AI portfolio adoption is uneven", f"{low_adoption_cases} of {len(usecases)} portfolio use cases have adoption below 50%.", "Identify workflow friction—fit, access, trust, training or quality—and fix or stop low-adoption use cases rather than counting licences."))
     if weighted_automation < 55:
         narrative.append((65 + 55-weighted_automation, "HR service redesign opportunity", f"Volume-weighted automation coverage across HR operations is {weighted_automation:.1f}%.", "Select high-volume employee journeys for simplification and controlled automation; protect exceptions and monitor resolution quality."))
     narrative.append((60, "Convert modelled productivity into business outcomes", f"The portfolio estimates {monthly_hours:,.0f} hours released monthly and ₹{annual_value:,.1f} lakh annualised capacity value against ₹{spend:,.1f} lakh annual AI run cost.", "Assign business owners to material use cases and document where capacity goes: growth, service, backlog, quality or avoided hiring. Finance must validate any cash benefit."))
@@ -310,9 +310,9 @@ if page=="Executive scorecard":
     if level != "All": scope += f" · {level}"
     st.divider()
     st.markdown("### CHRO executive narrative")
-    st.caption(f"Rules-based briefing generated from the current filters · {scope} · Synthetic demonstration data")
+    st.caption(f"Leadership briefing · Current organisational scope: {scope} · Analytical model output")
     st.markdown("#### Executive assessment")
-    st.write(f"The selected view contains **{headcount:,} synthetic employees**. Active AI usage is **{active:.1f}%**, training completion is **{training:.1f}%**, and average task exposure is **{exposure:.1f}%**. The AI portfolio estimates **{monthly_hours:,.0f} hours of capacity released per month**. The leadership challenge is to convert adoption and modelled capacity into measurable business outcomes while building workforce capability and maintaining responsible human oversight.")
+    st.write(f"The selected view contains **{headcount:,} workforce records**. Active AI usage is **{active:.1f}%**, training completion is **{training:.1f}%**, and average task exposure is **{exposure:.1f}%**. The AI portfolio estimates **{monthly_hours:,.0f} hours of capacity released per month**. The leadership challenge is to convert adoption and modelled capacity into measurable business outcomes while building workforce capability and maintaining responsible human oversight.")
     st.markdown("#### Five priorities requiring leadership attention")
     for number, (_, title, signal, action) in enumerate(top_five, 1):
         with st.expander(f"{number}. {title}", expanded=(number == 1)):
@@ -332,17 +332,17 @@ if page=="Executive scorecard":
     st.markdown("1. Confirm the priority workflows and role families.\n2. Nominate business owners and a Finance partner for value validation.\n3. Approve risk and human-oversight reviews before scaling.\n4. Track capacity released separately from redeployment and cash savings.")
     st.markdown("#### CHRO meeting talk track")
     st.info("Our objective is not to automate for its own sake or turn task exposure into a headcount conversation. It is to redesign work responsibly, improve service and delivery, build skills ahead of demand, and prove where productivity is actually being realised. We will scale only where business value, workforce readiness and governance evidence move together.")
-    report = ["# CHRO Executive Narrative", f"**Scope:** {scope}", "**Data status:** Synthetic demonstration data, not actual company performance.", "", "## Executive assessment", f"{headcount:,} synthetic employees; active AI usage {active:.1f}%; training completion {training:.1f}%; average task exposure {exposure:.1f}%; modelled monthly capacity released {monthly_hours:,.0f} hours.", "", "## Five leadership priorities"]
+    report = ["# CHRO Executive Narrative", f"**Scope:** {scope}", "**Data status:** Illustrative enterprise dataset, not actual company performance.", "", "## Executive assessment", f"{headcount:,} workforce records; active AI usage {active:.1f}%; training completion {training:.1f}%; average task exposure {exposure:.1f}%; modelled monthly capacity released {monthly_hours:,.0f} hours.", "", "## Five leadership priorities"]
     for number, (_, title, signal, action) in enumerate(top_five, 1):
         report += [f"### {number}. {title}", signal, f"**Recommended action:** {action}", ""]
-    report += ["## 30-60-90 day agenda", "- **0–30 days:** Validate baselines, owners, risk controls and priority workflows/roles.", "- **31–60 days:** Run adoption coaching, task redesign and capability interventions; address critical hiring and HR service friction.", "- **61–90 days:** Validate quality, cycle time, adoption and redeployment; Finance reviews any realised or avoided cost.", "", "## Leadership decisions", "1. Confirm priority workflows and role families.\n2. Nominate business owners and a Finance partner.\n3. Approve risk and human-oversight reviews.\n4. Track released capacity separately from redeployment and cash savings.", "", "## CHRO talk track", "Redesign work responsibly, improve service and delivery, build skills ahead of demand, and prove where productivity is realised. Scale only where business value, workforce readiness and governance evidence move together.", "", "**All data are synthetic and for demonstration only.**"]
+    report += ["## 30-60-90 day agenda", "- **0–30 days:** Validate baselines, owners, risk controls and priority workflows/roles.", "- **31–60 days:** Run adoption coaching, task redesign and capability interventions; address critical hiring and HR service friction.", "- **61–90 days:** Validate quality, cycle time, adoption and redeployment; Finance reviews any realised or avoided cost.", "", "## Leadership decisions", "1. Confirm priority workflows and role families.\n2. Nominate business owners and a Finance partner.\n3. Approve risk and human-oversight reviews.\n4. Track released capacity separately from redeployment and cash savings.", "", "## CHRO talk track", "Redesign work responsibly, improve service and delivery, build skills ahead of demand, and prove where productivity is realised. Scale only where business value, workforce readiness and governance evidence move together.", "", "**All data are synthetic and for planning purposes only.**"]
     st.download_button("Download CHRO executive narrative", "\n".join(report), "chro_executive_narrative.md", "text/markdown")
     st.caption("Scope note: workforce metrics follow business unit, location and seniority filters. Skill priorities reflect departments represented in that workforce scope (department-level index, not location- or seniority-specific). Recruitment and project economics follow business unit only. AI portfolio, risk register and HR operations figures are enterprise-wide.")
-    st.caption("This narrative is rules-based and derived from synthetic data and current filters. It is not an AI-generated opinion, actual company report or forecast.")
+    st.caption("This narrative is rules-based and derived from illustrative dataset and current filters. It is not an AI-generated opinion, actual company report or forecast.")
 
 elif page=="Workforce intelligence":
     st.subheader("Workforce, roles, skills and transition")
-    explain("Start here: what this workspace tells you","This workspace describes workforce composition, AI-affected task content, capability and possible skill shortages. Task exposure describes work, not people; it is not a redundancy signal. Use it to prioritise role interviews, skills assessments and learning investments. Validate with employees and role owners; never use synthetic employee scores for individual employment decisions.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
+    explain("Start here: what this workspace tells you","This workspace describes workforce composition, AI-affected task content, capability and possible skill shortages. Task exposure describes work, not people; it is not a redundancy signal. Use it to prioritise role interviews, skills assessments and learning investments. Validate with employees and role owners; never use modelled workforce indicators for individual employment decisions.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
     metric_row([("Employees",f"{len(emp):,}",None),("High task exposure",f"{(emp.ai_task_exposure_pct>=70).mean()*100:.1f}%","70%+ task exposure"),("Avg AI proficiency",f"{emp.ai_proficiency_1_5.mean():.2f}/5",None),("Critical skill gap flagged",f"{(emp.critical_skill_gap!='None').mean()*100:.1f}%",None)])
     c1,c2=st.columns(2)
     with c1: st.plotly_chart(px.box(emp,x="business_unit",y="ai_task_exposure_pct",color="business_unit",title="Task exposure by business unit"),use_container_width=True)
@@ -351,7 +351,7 @@ elif page=="Workforce intelligence":
         st.plotly_chart(px.bar(d,x="exposure",y="department",orientation="h",color="proficiency",title="Departments: task exposure and AI proficiency"),use_container_width=True)
     skill_view=skills.groupby("skill",as_index=False)[["demand_index","supply_index","gap_index"]].mean().sort_values("gap_index",ascending=False)
     st.plotly_chart(px.bar(skill_view.head(10),x="gap_index",y="skill",orientation="h",title="Enterprise skills demand-supply gap index"),use_container_width=True)
-    st.caption("Exposure is a task-level estimate for demonstration. It does not predict job loss, redundancy or employee performance.")
+    st.caption("Exposure is a task-level estimate for planning purposes. It does not predict job loss, redundancy or employee performance.")
     explain("Reading workforce charts","The box plot shows the spread of exposure within units; the department chart compares exposure and proficiency; the skills chart ranks illustrative demand-supply gaps.","Wide distributions mean people in the same unit may do different work. High exposure with low proficiency may indicate a support need, not a person to replace.","Validate gaps with role owners, assess adjacent skills and measure applied capability—not course attendance alone.")
     st.dataframe(emp[["employee_id","business_unit","department","job_title","level","location","ai_task_exposure_pct","ai_proficiency_1_5","ai_training_status","critical_skill_gap"]].head(100),use_container_width=True,hide_index=True)
 
@@ -371,30 +371,32 @@ elif page=="HR operations":
     explain("Start here: what this workspace tells you","This workspace examines service demand, automation coverage, service-level performance and estimated staff time released. High-volume processes may offer more improvement opportunity even with lower automation. SLA achievement does not prove the employee issue was solved. Simplify processes first, retain escalation routes and measure resolution quality and satisfaction.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
     ops=hr_ops.copy()
     ops["hours_released_month"]=ops.monthly_cases*(ops.baseline_hours_per_case-ops.current_hours_per_case)*ops.ai_automation_pct/100
-    ops["monthly_cost_inr"]=ops.monthly_cases*ops.cost_per_case_inr
+    ops["monthly_cost_usd"]=ops.monthly_cases*ops.cost_per_case_usd
     metric_row([("Monthly HR cases",f"{ops.monthly_cases.sum():,}",None),("Weighted automation",f"{(ops.monthly_cases*ops.ai_automation_pct).sum()/ops.monthly_cases.sum():.1f}%",None),("SLA achieved",f"{(ops.monthly_cases*ops.sla_met_pct).sum()/ops.monthly_cases.sum():.1f}%",None),("Hours released / month",f"{ops.hours_released_month.sum():,.0f}",None)])
     c1,c2=st.columns(2)
     with c1: st.plotly_chart(px.bar(ops,x="process",y="ai_automation_pct",color="sla_met_pct",title="Automation coverage by HR process"),use_container_width=True)
-    with c2: st.plotly_chart(px.scatter(ops,x="monthly_cases",y="hours_released_month",size="monthly_cost_inr",color="process",title="Process volume vs capacity released"),use_container_width=True)
+    with c2: st.plotly_chart(px.scatter(ops,x="monthly_cases",y="hours_released_month",size="monthly_cost_usd",color="process",title="Process volume vs capacity released"),use_container_width=True)
     st.dataframe(ops,use_container_width=True,hide_index=True)
     explain("Reading HR process charts","The bar chart compares automation coverage and SLA performance. The scatter compares case volume with estimated hours released; bubble size represents process cost.","High-volume processes with low automation and weak SLA may be redesign candidates. A large cost bubble is not proof of savings.","Map the employee journey, remove avoidable contacts, pilot with human escalation and measure quality before scaling.")
 elif page=="Productivity & economics":
     st.subheader("AI portfolio, productivity and economics")
     explain("Start here: what this workspace tells you","Separate activity, capacity and financial value. Adoption is usage; hours released estimate time freed; capacity value converts hours into assumed labour value. None alone proves cash savings. For each use case, baseline the process, measure quality and cycle time, validate time saved and document where capacity went. Finance must validate any cash benefit.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
     u=usecases.copy()
-    total_hours=u.hours_released_month.sum(); value=u.annualized_capacity_value_lakh.sum(); cost=u.annual_ai_cost_lakh.sum()
-    metric_row([("Use cases",f"{len(u)}",None),("In production",f"{(u.status=='In production').sum()}",None),("Hours released / month",f"{total_hours:,.0f}",None),("Annualised capacity value",f"₹{value:,.1f}L",None)])
-    metric_row([("Annual AI run cost",f"₹{cost:,.1f}L",None),("Modelled net capacity value",f"₹{value-cost:,.1f}L",None),("Average adoption",f"{u.adoption_pct.mean():.1f}%",None),("High-risk use cases",f"{(u.risk_tier=='High').sum()}",None)])
+    total_hours=u.hours_released_month.sum(); value=u.annualized_capacity_value_usd.sum(); cost=u.annual_ai_cost_usd.sum()
+    metric_row([("Use cases",f"{len(u)}",None),("In production",f"{(u.status=='In production').sum()}",None),("Hours released / month",f"{total_hours:,.0f}",None),("Annualised capacity value",f"${value:,.0f}",None)])
+    metric_row([("Annual AI run cost",f"${cost:,.0f}",None),("Modelled net capacity value",f"${value-cost:,.0f}",None),("Average adoption",f"{u.adoption_pct.mean():.1f}%",None),("High-risk use cases",f"{(u.risk_tier=='High').sum()}",None)])
     c1,c2=st.columns(2)
     with c1: st.plotly_chart(px.bar(u.sort_values("hours_released_month",ascending=False),x="hours_released_month",y="use_case",orientation="h",color="status",title="Monthly hours released by use case"),use_container_width=True)
-    with c2: st.plotly_chart(px.scatter(u,x="adoption_pct",y="hours_released_month",size="annual_ai_cost_lakh",color="risk_tier",hover_name="use_case",title="Adoption vs capacity released"),use_container_width=True)
+    with c2: portfolio_scatter = px.scatter(u,x="adoption_pct",y="hours_released_month",size="annual_ai_cost_usd",color="risk_tier",hover_name="use_case",title="Adoption vs capacity released",labels={"annual_ai_cost_usd":"Annual AI run cost (USD)"})
+        portfolio_scatter.update_traces(hovertemplate="%{hovertext}<br>Adoption: %{x:.1f}%<br>Hours released/month: %{y:,.0f}<extra></extra>")
+        st.plotly_chart(portfolio_scatter,use_container_width=True)
     st.dataframe(u,use_container_width=True,hide_index=True)
     explain("Reading the AI portfolio charts","The bar chart ranks use cases by estimated hours released. The scatter compares adoption with released hours; bubble size shows annual cost and colour shows risk.","High adoption with low hours may still improve quality or risk. High hours with low adoption suggests unrealised potential. High-cost, high-risk cases need stronger evidence and controls.","Compare business value, output quality, risk, user experience and cost-to-serve—not hours alone.")
     st.warning("Capacity value is an illustrative model, not booked savings. Finance validation is required before claiming cost reduction or ROI.")
 
 elif page=="Adoption & governance":
     st.subheader("AI adoption, employee enablement and responsible use")
-    explain("Start here: what this workspace tells you","Adoption is behaviour; governance is permission to scale responsibly. Frequent use does not prove safe or effective use, and a risk marked Controlled still needs evidence. Define approved tools, data boundaries, human review, escalation and periodic testing. This simulated register is not an audit or evidence of actual control effectiveness.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
+    explain("Start here: what this workspace tells you","Adoption is behaviour; governance is permission to scale responsibly. Frequent use does not prove safe or effective use, and a risk marked Controlled still needs evidence. Define approved tools, data boundaries, human review, escalation and periodic testing. This illustrative control register is not an audit or evidence of actual control effectiveness.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
     metric_row([("Power + regular users",f"{emp.ai_usage_segment.isin(['Power user','Regular']).mean()*100:.1f}%",None),("Training complete",f"{(emp.ai_training_status=='Completed').mean()*100:.1f}%",None),("Open risks",f"{(risks.status=='Open').sum()}",None),("High severity risks",f"{(risks.severity=='High').sum()}",None)])
     c1,c2=st.columns(2)
     with c1: st.plotly_chart(px.histogram(emp,x="ai_usage_segment",color="business_unit",title="AI usage segments"),use_container_width=True)
@@ -408,9 +410,9 @@ elif page=="Adoption & governance":
     explain("Reading adoption and risk distribution","The usage chart groups people by usage segment; the risk chart groups items by severity and status; the training chart compares completion by business unit.","A large occasional-user group may mean access without embedded habits. High-severity open risks need owners, due dates and interim controls.","Review adoption alongside business outcomes and risk alongside control evidence. Ask for control testing, not just a green status label.")
 
 elif page=="Scenario simulator":
-    st.subheader("CHRO scenario simulator")
+    st.subheader("Strategic scenario planning")
     explain("Start here: what this workspace tells you","Use this workspace to test assumptions before presenting an investment or workforce proposal. It answers “what if these assumptions hold?”, not “what will happen?”. Run conservative, central and ambitious cases; document evidence, dependencies, accountable owners and confidence before committing resources.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
-    st.write("Change assumptions and explore how a hypothetical AI transformation programme could affect capacity, reskilling demand and investment. These are scenarios, not forecasts.")
+    st.write("Stress-test adoption, productivity realisation, redeployment and capability investment assumptions. Outputs are planning scenarios—not forecasts or approved financial commitments.")
     c1,c2=st.columns(2)
     with c1:
         adoption_target=st.slider("Target active AI adoption",20,100,65,5,format="%d%%")
@@ -418,7 +420,7 @@ elif page=="Scenario simulator":
         redeployment_rate=st.slider("Released capacity redeployed",0,100,70,5,format="%d%%")
     with c2:
         reskill_participation=st.slider("High-exposure employees included in reskilling",10,100,70,5,format="%d%%")
-        training_cost=st.number_input("Reskilling investment per employee (₹)",min_value=1000,max_value=100000,value=15000,step=1000)
+        training_cost=st.number_input("Reskilling investment per employee (USD)",min_value=250,max_value=25000,value=2500,step=250)
         planning_horizon=st.selectbox("Planning horizon",["12 months","24 months","36 months"])
     high_exposure=emp[emp.ai_task_exposure_pct>=70]
     target_reskill=int(len(high_exposure)*reskill_participation/100)
@@ -427,22 +429,22 @@ elif page=="Scenario simulator":
     scenario_hours=full_adoption_hours*(adoption_target/100)*(productivity_realisation/100)
     redeployed_hours=scenario_hours*(redeployment_rate/100)
     fte_capacity=redeployed_hours/160
-    avg_hourly_cost=float(emp.annual_ctc_lakh.mean())*100000/2080 if len(emp) else 0
-    capacity_value_lakh=redeployed_hours*12*avg_hourly_cost/100000
+    avg_hourly_cost=float(emp.annual_salary_usd.mean())/2080 if len(emp) else 0
+    capacity_value_usd=redeployed_hours*12*avg_hourly_cost
     horizon_months=int(planning_horizon.split()[0])
-    investment_lakh=target_reskill*training_cost/100000
+    investment_usd=target_reskill*training_cost
     st.markdown("#### Modelled workforce and investment")
     c1,c2,c3,c4=st.columns(4)
     c1.metric("Employees in scope",f"{len(emp):,}")
     c2.metric("High-exposure employees",f"{len(high_exposure):,}")
     c3.metric("Reskilling cohort",f"{target_reskill:,}")
-    c4.metric("Training investment",f"₹{investment_lakh:,.1f}L")
+    c4.metric("Training investment",f"${investment_usd:,.0f}")
     st.markdown("#### Modelled operating outcomes")
     c1,c2,c3,c4=st.columns(4)
     c1.metric("Hours released / month",f"{scenario_hours:,.0f}")
     c2.metric("Capacity redeployed",f"{redeployed_hours:,.0f} hrs/mo")
     c3.metric("FTE-equivalent capacity",f"{fte_capacity:,.1f}")
-    c4.metric("Annualised capacity value",f"₹{capacity_value_lakh:,.1f}L")
+    c4.metric("Annualised capacity value",f"${capacity_value_usd:,.0f}")
     fig=go.Figure()
     fig.add_trace(go.Bar(name="Released hours",x=["Monthly capacity"],y=[scenario_hours]))
     fig.add_trace(go.Bar(name="Redeployed hours",x=["Monthly capacity"],y=[redeployed_hours]))
@@ -458,7 +460,7 @@ elif page=="Scenario simulator":
         ["Productivity saving realised",productivity_realisation,"% of modelled gross hours"],
         ["Capacity redeployed",redeployment_rate,"% of released hours"],
         ["High-exposure reskilling participation",reskill_participation,"% of employees with 70%+ task exposure"],
-        ["Reskilling investment per employee",training_cost,"INR"],
+        ["Reskilling investment per employee",training_cost,"USD"],
         ["Planning horizon",planning_horizon,"months"]
     ],columns=["assumption","value","unit"])
     st.download_button("Download scenario assumptions",assumptions.to_csv(index=False).encode("utf-8"),"scenario_assumptions.csv","text/csv")
@@ -501,7 +503,7 @@ elif page=="Workforce transformation":
         task_mix = role_view[["automation", "augmentation", "human_led"]].mean().rename({"automation":"Automation","augmentation":"AI augmentation","human_led":"Human-led"}).reset_index()
         task_mix.columns = ["Task pathway", "Share"]
         st.plotly_chart(px.pie(task_mix, names="Task pathway", values="Share", title="Illustrative enterprise task mix"), use_container_width=True)
-    st.caption("Task potential is a synthetic estimate based on role exposure and a common task library. It is not a prediction that a role or employee will be eliminated.")
+    st.caption("Task potential is a modelled estimate based on role exposure and a common task library. It is not a prediction that a role or employee will be eliminated.")
     explain("Reading role transition and task composition","The role chart ranks job titles by transition intensity. The pie chart shows the average modelled split between automation, augmentation and human-led work.","A higher score means more task content may change; it does not mean a role disappears. Pathways are hypotheses, not decisions.","Run task workshops with employees and managers. Validate actual activities, quality standards, skills and controls before redesigning roles.")
     st.markdown("#### Role-level transition register")
     st.dataframe(role_view.rename(columns={
@@ -546,15 +548,15 @@ elif page=="Business & workforce planning":
     explain("Start here: what this workspace tells you","This workspace connects project revenue, delivery cost, utilisation, capacity and future demand. Revenue growth is used as a proxy for delivery demand. Bench may not match demand by skill, location or timing. Validate pipeline, signed work, project timing, skills and availability before translating a modelled gap into a workforce plan.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
     st.write("Connect synthetic project economics, delivery capacity, utilisation, AI productivity and workforce demand in a three-year planning model. Every value is simulated, not a company forecast.")
     scoped_projects = projects if unit == "All" else projects[projects.business_unit == unit]
-    monthly_revenue = float(scoped_projects.monthly_revenue_inr.sum())
-    monthly_cost = float(scoped_projects.monthly_delivery_cost_inr.sum())
+    monthly_revenue = float(scoped_projects.monthly_revenue_usd.sum())
+    monthly_cost = float(scoped_projects.monthly_delivery_cost_usd.sum())
     billable_fte = float(scoped_projects.billable_headcount.sum())
     utilisation = float((scoped_projects.billable_headcount * scoped_projects.utilisation_pct).sum() / max(1, billable_fte))
     gross_margin = (monthly_revenue - monthly_cost) / max(1, monthly_revenue) * 100
     bench_fte = float(scoped_projects.bench_fte.sum())
     metric_row([
         ("Projects modelled", f"{len(scoped_projects):,}", None),
-        ("Monthly revenue", f"₹{monthly_revenue/100000:.1f}L", "Synthetic run rate"),
+        ("Monthly revenue", f"${monthly_revenue/1000000:.2f}M", "Synthetic run rate"),
         ("Gross margin", f"{gross_margin:.1f}%", "Project portfolio"),
         ("Delivery utilisation", f"{utilisation:.1f}%", "Weighted by billable FTE"),
     ])
@@ -562,13 +564,15 @@ elif page=="Business & workforce planning":
         ("Billable workforce", f"{billable_fte:,.0f} FTE", None),
         ("Modelled bench", f"{bench_fte:,.1f} FTE", "Capacity not currently utilised"),
         ("Demand requirement", f"{scoped_projects.delivery_demand_fte.sum():,.1f} FTE", "Current delivery demand"),
-        ("Monthly delivery cost", f"₹{monthly_cost/100000:.1f}L", None),
+        ("Monthly delivery cost", f"${monthly_cost/1000000:.2f}M", None),
     ])
     c1,c2=st.columns(2)
     with c1:
-        st.plotly_chart(px.scatter(scoped_projects, x="utilisation_pct", y="monthly_revenue_inr", size="billable_headcount", color="business_unit", hover_name="project_id", title="Project revenue vs utilisation"), use_container_width=True)
+        project_scatter = px.scatter(scoped_projects, x="utilisation_pct", y="monthly_revenue_usd", size="billable_headcount", color="business_unit", hover_name="project_id", title="Project revenue vs utilisation", labels={"monthly_revenue_usd":"Monthly revenue (USD)","utilisation_pct":"Delivery utilisation (%)"})
+        project_scatter.update_yaxes(tickprefix="$", tickformat="~s")
+        st.plotly_chart(project_scatter, use_container_width=True)
     with c2:
-        bu_economics=scoped_projects.groupby("business_unit",as_index=False).agg(revenue=("monthly_revenue_inr","sum"),cost=("monthly_delivery_cost_inr","sum"),fte=("billable_headcount","sum"))
+        bu_economics=scoped_projects.groupby("business_unit",as_index=False).agg(revenue=("monthly_revenue_usd","sum"),cost=("monthly_delivery_cost_usd","sum"),fte=("billable_headcount","sum"))
         bu_economics["margin_pct"]=(bu_economics.revenue-bu_economics.cost)/bu_economics.revenue*100
         st.plotly_chart(px.bar(bu_economics,x="business_unit",y="margin_pct",color="fte",title="Gross margin by business unit"),use_container_width=True)
     explain("Reading project economics","The scatter compares project revenue with utilisation; larger bubbles mean more billable headcount. The margin chart compares revenue less delivery cost as a percentage of revenue.","High revenue with low utilisation or high utilisation with weak margin are prompts to investigate, not conclusions.","Review scope changes, staffing mix, subcontractor costs, pricing, project health and customer commitments with delivery and finance leaders.")
@@ -597,7 +601,7 @@ elif page=="Business & workforce planning":
         gap=max(0,required-available)
         surplus=max(0,available-required)
         rows.append({
-            "year":year,"projected_monthly_revenue_inr":round(rev),
+            "year":year,"projected_monthly_revenue_usd":round(rev),
             "delivery_demand_fte":round(demand_fte,1),
             "modelled_productivity_capacity_fte":round(productivity_fte,1),
             "redeployed_capacity_fte":round(redeployed,1),
@@ -633,9 +637,9 @@ elif page=="Business & workforce planning":
     st.warning("This is a simplified capacity-planning model. Revenue growth is used as a proxy for delivery demand; role mix, project duration, pricing, contract terms, attrition, skills, location, ramp time and cash costs are not yet modelled in this version. A capacity gap is not automatically a hiring approval, and a surplus is not a redundancy recommendation.")
 
 else:
-    st.subheader("Synthetic data explorer")
+    st.subheader("Data architecture & model transparency")
     explain("Start here: what this workspace tells you","This is the evidence room behind the charts. Each dataset has a different row meaning (its “grain”): one row per employee, project, requisition or AI workflow. Joining different grains carelessly can duplicate counts. Use this workspace to trace figures back to their synthetic records and assumptions.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
-    st.write("Download and inspect the complete simulated company datasets. No external system connections are required or expected for this demonstration.")
+    st.write("Inspect the model’s underlying workforce, operating, financial and AI portfolio datasets. Each table exposes its record grain, definitions and assumptions for review.")
     datasets={"employees":employees,"ai_adoption_trend":trend,"ai_use_cases":usecases,"requisitions":reqs,"hr_operations":hr_ops,"skills_gap":skills,"ai_risk_register":risks,"role_task_architecture":role_tasks,"projects":projects}
     for name,df in datasets.items():
         with st.expander(f"{name} · {len(df):,} rows"):
@@ -647,7 +651,7 @@ else:
 - **Recruitment grain:** one row per requisition; sourcing funnel, recruiter, ageing and AI assistance.
 - **HR operations grain:** one row per service process; volume, SLA, cycle time and automation.
 - **Governance grain:** one row per risk; severity, status, ownership and human oversight.""")
-    st.caption("All records are generated locally from a fixed random seed. No employee data is collected or transmitted.")
+    st.caption("The dataset is generated locally from a fixed model seed. No live employee records are collected or transmitted.")
     st.markdown("#### Plain-language glossary")
     with st.expander("Open the glossary of common dashboard terms"):
         st.markdown("""
@@ -667,4 +671,4 @@ else:
         """)
 
 st.divider()
-st.caption("Enterprise AI Transformation Intelligence · CHRO prototype · Synthetic demonstration data · Built for decision support, not employment decisions.")
+st.caption("Enterprise AI Transformation Intelligence · Executive decision support · USD financial model · Synthetic planning dataset · Not for individual employment decisions.")
