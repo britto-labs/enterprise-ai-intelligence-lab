@@ -27,6 +27,7 @@ The app generates a reproducible synthetic organisation with:
 - Skills demand/supply index by department.
 - Synthetic role task architecture with five task categories per job title, including automation, augmentation and human-led task potential.
 - AI risk register with severity, status, owner and oversight fields.
+- 90 synthetic client projects with revenue, delivery cost, billable capacity, utilisation, bench, delivery demand and AI enablement.
 
 All sample records are synthetic. They do not represent real employees, actual company performance or audited financial results. The random seed is fixed so the demo is reproducible. Use the Data Explorer to inspect and download CSVs.
 
