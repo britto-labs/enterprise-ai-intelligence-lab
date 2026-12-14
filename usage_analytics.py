@@ -49,12 +49,21 @@ def track_dashboard_usage(industry: str, workspace: str):
           disable_session_recording: true, person_profiles: 'never',
           persistence: 'localStorage'
         });
-        window.posthog.capture('dashboard_view', {
-          industry: p.industry, workspace: p.workspace
-        });
-        window.posthog.capture('workspace_view', {
-          industry: p.industry, workspace: p.workspace
-        });
+        var now = Date.now();
+        var dashKey = 'eai-dashboard:' + p.industry;
+        var dashLast = Number(localStorage.getItem(dashKey) || 0);
+        if (now - dashLast > 1800000) {
+          window.posthog.capture('dashboard_view', { industry: p.industry });
+          localStorage.setItem(dashKey, String(now));
+        }
+        var wsKey = 'eai-workspace:' + p.industry + ':' + p.workspace;
+        var wsLast = Number(localStorage.getItem(wsKey) || 0);
+        if (now - wsLast > 60000) {
+          window.posthog.capture('workspace_view', {
+            industry: p.industry, workspace: p.workspace
+          });
+          localStorage.setItem(wsKey, String(now));
+        }
       }
     })(__PAYLOAD__);
     </script>
