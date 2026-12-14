@@ -642,11 +642,6 @@ else:
     explain("Start here: what this workspace tells you","This is the evidence room behind the charts. Each dataset has a different row meaning (its “grain”): one row per employee, project, requisition or AI workflow. Joining different grains carelessly can duplicate counts. Use this workspace to trace figures back to their model records and assumptions.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
     st.write("Inspect the model’s underlying workforce, operating, financial and AI portfolio datasets. Each table exposes its record grain, definitions and assumptions for review.")
     datasets={"employees":employees,"ai_adoption_trend":trend,"ai_use_cases":usecases,"requisitions":reqs,"hr_operations":hr_ops,"skills_gap":skills,"ai_risk_register":risks,"role_task_architecture":role_tasks,"projects":projects}
-    for name,df in datasets.items():
-        with st.expander(f"{name} · {len(df):,} rows"):
-            st.dataframe(df.head(250),use_container_width=True,hide_index=True,column_config=currency_columns.get(name,{}))
-            st.download_button(f"Download {name}.csv",df.to_csv(index=False).encode("utf-8"),f"{name}.csv","text/csv",key=f"dl_{name}")
-    st.markdown("#### Data model and definitions")
     currency_columns = {
         "employees": {"annual_salary_usd": st.column_config.NumberColumn("Annual salary (USD)", format="$%,.0f")},
         "ai_adoption_trend": {"modelled_savings_usd": st.column_config.NumberColumn("Modelled value (USD)", format="$%,.0f"), "ai_spend_usd": st.column_config.NumberColumn("AI spend (USD)", format="$%,.0f")},
@@ -654,6 +649,11 @@ else:
         "hr_operations": {"cost_per_case_usd": st.column_config.NumberColumn("Cost per case (USD)", format="$%.2f")},
         "projects": {"monthly_revenue_usd": st.column_config.NumberColumn("Monthly revenue (USD)", format="$%,.0f"), "monthly_delivery_cost_usd": st.column_config.NumberColumn("Monthly delivery cost (USD)", format="$%,.0f")},
     }
+    for name,df in datasets.items():
+        with st.expander(f"{name} · {len(df):,} rows"):
+            st.dataframe(df.head(250),use_container_width=True,hide_index=True,column_config=currency_columns.get(name,{}))
+            st.download_button(f"Download {name}.csv",df.to_csv(index=False).encode("utf-8"),f"{name}.csv","text/csv",key=f"dl_{name}")
+    st.markdown("#### Data model and definitions")
     st.markdown("""- **Employee grain:** one row per workforce record; role, level, location, compensation, exposure, proficiency and training.
 - **Use-case grain:** one row per AI workflow; volume, adoption, time reduction, released capacity, cost and risk.
 - **Recruitment grain:** one row per requisition; sourcing funnel, recruiter, ageing and AI assistance.
