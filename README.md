@@ -95,3 +95,17 @@ This is an interactive planning and decision-support environment—not a live op
 ## Licence
 
 MIT. Synthetic planning data and source code are provided for reference and adaptation; validate all calculations, currency assumptions and definitions before operational use.
+
+
+## Industry-specific modelling (initial release)
+
+The left-hand **Select industry** control switches the dashboard across four synthetic industry archetypes:
+
+1. **IT & Business Services** — software and cloud delivery, consulting, managed services, staffing and RPO.
+2. **Manufacturing** — production, plant engineering, maintenance, quality, EHS and supply chain.
+3. **Retail & Consumer** — stores, merchandising, e-commerce, fulfilment, customer experience and loyalty.
+4. **Healthcare** — clinical operations, nursing and allied health, diagnostics, pharmacy, patient access and revenue cycle.
+
+The selector changes workforce role and department vocabulary, business units, AI workflow examples, people-service processes, skill priorities, risk-register language, project service lines and selected economic assumptions. The same executive workspaces remain available so leaders can compare transformation questions across sectors.
+
+**Important:** these are synthetic industry archetypes, not industry benchmark datasets. Salaries, unit economics, automation ranges and productivity rates are illustrative calibration assumptions, not sourced market averages. Healthcare examples are administrative, operational or clinician-support scenarios and do not authorise autonomous clinical decisions. Replace assumptions with country-, subsector- and company-specific evidence before using outputs as targets or financial claims.

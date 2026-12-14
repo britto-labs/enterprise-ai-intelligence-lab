@@ -83,3 +83,10 @@ Use stable pseudonymous keys and a documented data contract:
 | Net opportunity | Sum of illustrative gross benefits less selected investment and run cost | Finance benefit ledger | Arithmetic scenario only; not ROI, cash savings or a validated business case. |
 
 **Evidence stages:** Estimated (assumption/model); Measured (observed against comparable baseline); Finance-validated (approved attribution and full costs); Realised (supported by actual financial or operating records). These stages must never be inferred from one another.
+
+
+## Industry-specific model dimensions
+
+The industry selector changes semantic dimensions throughout the dashboard: department and job-family taxonomy, business-unit names, AI use-case catalogue, operational process labels, skills catalogue, risk register, project service lines and illustrative salary/cost/automation/value-rate assumptions. Core metric definitions and evidence guardrails remain consistent.
+
+The four initial archetypes are IT & Business Services, Manufacturing, Retail & Consumer, and Healthcare. Numeric multipliers and rate ranges are internal synthetic calibration parameters only—not external benchmarks, industry averages or recommended operating targets. Geography and subsector are not yet separately parameterised.
