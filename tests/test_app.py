@@ -34,3 +34,20 @@ def test_enterprise_value_workspace_exposes_evidence_guardrails():
     assert any("No initiative in this synthetic model is measured" in item.value for item in app.warning)
     rendered = " ".join([x.value for x in app.markdown])
     assert "Finance-grade benefit record" in rendered
+
+
+def test_industry_profiles_are_distinct_and_complete():
+    from industry_profiles import INDUSTRY_PROFILES, apply_industry_profile
+    from app import build_enterprise_dataset
+    base = build_enterprise_dataset()
+    department_signatures = set()
+    for industry in INDUSTRY_PROFILES:
+        employees, trend, usecases, reqs, hr_ops, skills, risks, role_tasks, projects = apply_industry_profile(base, industry)
+        assert len(employees) == 1200
+        assert employees.job_title.nunique() > 1
+        assert usecases.use_case.nunique() == 15
+        assert len(hr_ops) == 8
+        assert risks.risk.nunique() == 10
+        assert set(employees.department.unique()).issubset(set(INDUSTRY_PROFILES[industry]["departments"]))
+        department_signatures.add(tuple(sorted(employees.department.unique())))
+    assert len(department_signatures) == 4
