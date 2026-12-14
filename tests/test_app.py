@@ -7,6 +7,7 @@ WORKSPACES = [
     "HR operations",
     "Productivity & economics",
     "Adoption & governance",
+    "Scenario simulator",
     "Data explorer",
 ]
 
