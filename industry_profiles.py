@@ -89,7 +89,7 @@ def apply_industry_profile(dataset, industry, seed=42):
     projects["business_unit"]=picks(p["units"],len(projects))
     projects["service_line"]=picks(p["services"],len(projects))
     projects["monthly_revenue_usd"]=(projects["monthly_revenue_usd"]*p["salary"]).round(0)
-    projects["monthly_delivery_cost_usd"]=(projects["monthly_delivery_cost_usd"]*p["cost"]).round(0)
+    projects["monthly_delivery_cost_usd"]=(projects["monthly_delivery_cost_usd"]*p["salary"]).round(0)
     task_defs=[("Information synthesis",.62,.22),("Routine administration",.72,.12),("Analysis and decision support",.34,.42),("Customer / patient / operator interaction",.12,.40),("Judgement, safety and accountability",.05,.18)]
     role_tasks=pd.DataFrame([{"job_title":role,"task":task,"task_time_share_pct":20,
       "automation_potential_pct":round(auto*p["exposure"]*100,1),"augmentation_potential_pct":round(aug*100,1),
