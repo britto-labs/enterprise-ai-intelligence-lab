@@ -63,3 +63,22 @@ The simulator presents FTE-equivalent capacity as redeployable capacity, not a w
 - Do not call capacity value realised savings.
 - Do not assume a higher AI adoption percentage automatically means better outcomes.
 - Any real business case would require validated baseline measures, comparable output and quality, finance review, human oversight and accountable risk ownership.
+
+
+## Workforce transformation engine
+
+The role task architecture is synthetic and generated for each distinct job title using a shared five-task library:
+- Research and information synthesis
+- Routine documentation and reporting
+- Analysis and decision support
+- Stakeholder communication
+- Judgement, escalation and accountability
+
+Each task is assigned illustrative automation potential, AI augmentation potential and a human-led share. These are modelled task pathway proportions, not observed time studies. Role-level metrics aggregate task estimates and the synthetic employee population in that role.
+
+The Workforce Transformation workspace groups roles into planning pathways:
+- **Redesign + reskill:** higher task exposure; review task allocation and build adjacent capabilities.
+- **Augment + build skills:** meaningful AI assistance potential; redesign workflows and improve AI proficiency.
+- **Human-led + AI enablement:** preserve human judgement/accountability while using AI for bounded support.
+
+The scenario controls estimate role-level transition cohort size, reskilling participation and potential redeployment. They do not identify individuals, forecast layoffs, or recommend employment actions. Validate role task maps with role owners and employees before treating them as an operating model.
