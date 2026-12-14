@@ -13,7 +13,7 @@ This is not a public AI market dashboard. It is an organisational decision-suppo
 5. **Productivity & economics** — AI use-case portfolio, adoption, time reduction, capacity released, modelled capacity value and run cost.
 6. **Adoption & governance** — user segments, training completion, risk register, human oversight and responsible AI controls.
 7. **Scenario simulator** — adjust AI adoption, productivity realisation, capacity redeployment, reskilling participation and training investment; inspect modelled workforce capacity and investment outcomes.
-8. **Data explorer** — inspect and download every synthetic source dataset as CSV.
+9. **Data explorer** — inspect and download every synthetic source dataset as CSV.
 
 ## Demonstration organisation and data
 
@@ -25,6 +25,7 @@ The app generates a reproducible synthetic organisation with:
 - 180 recruitment requisitions with recruiter, status, ageing, sourcing funnel, offers, hires and AI-assistance flag.
 - HR operations process volumes, SLA, automation coverage, time per case and cost per case.
 - Skills demand/supply index by department.
+- Synthetic role task architecture with five task categories per job title, including automation, augmentation and human-led task potential.
 - AI risk register with severity, status, owner and oversight fields.
 
 All sample records are synthetic. They do not represent real employees, actual company performance or audited financial results. The random seed is fixed so the demo is reproducible. Use the Data Explorer to inspect and download CSVs.
@@ -69,7 +70,7 @@ The simulation is a demonstration and decision-support sandbox, not a forecast, 
 
 - Expand the synthetic organisation to include project delivery, utilisation, revenue, client profitability and contingent workforce economics.
 - Add baseline / moderate / accelerated AI transformation scenarios.
-- Add role-family task decomposition, redeployment pathways and skill adjacency.
+- Expand role-family task decomposition, adjacent-skill pathways and redeployment planning.
 - Add talent supply-demand planning, hiring demand scenarios and recruiter capacity modelling.
 - Add a multi-year transformation investment model separating run cost, implementation cost, capacity value, cost avoidance and realised savings.
 - Add scenario comparison and exportable CHRO board packs.
