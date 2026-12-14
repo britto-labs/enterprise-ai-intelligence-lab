@@ -49,7 +49,8 @@ streamlit run app.py
 1. Visit https://share.streamlit.io/
 2. Sign in with GitHub and authorize this repository.
 3. Select repository `britto-labs/enterprise-ai-intelligence-lab`, branch `main`, and main file `app.py`.
-4. Deploy.
+4. Keep the default Python version (Community Cloud currently defaults to Python 3.12) and leave Secrets empty; this simulation requires no credentials or external integrations.
+5. Deploy. The app will receive a `*.streamlit.app` URL. Subsequent commits to `main` are automatically reflected in the deployment.
 
 ## Measurement principles
 
