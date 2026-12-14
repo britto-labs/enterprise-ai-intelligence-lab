@@ -259,6 +259,70 @@ if page=="Executive scorecard":
     flags=[("Workforce transition","Identify high-exposure roles where tasks are changing; validate with managers before workforce decisions."),("Capability build","Prioritise departments with a material demand-supply gap in GenAI, data, cloud and AI governance."),("Value realisation","Separate hours released from capacity redeployed and cash savings actually realised."),("Responsible deployment","Close high-severity risks and missing human-oversight controls before scaling.")]
     for h,b in flags: st.markdown(f"**{h}.** {b}")
 
+    # A rules-based CHRO narrative, recalculated whenever the organisation filters change.
+    high_exposure = int((emp.ai_task_exposure_pct >= 70).sum())
+    high_exposure_pct = float((emp.ai_task_exposure_pct >= 70).mean() * 100) if len(emp) else 0.0
+    training_usage_gap = training - active
+    skill_rank = skills.groupby("skill", as_index=False).agg(gap=("gap_index", "mean")).sort_values("gap", ascending=False)
+    top_skill = skill_rank.iloc[0]
+    open_high_risks = int(((risks.severity == "High") & (risks.status == "Open")).sum())
+    missing_oversight = int((risks.human_oversight == "Missing").sum())
+    open_reqs = unit_reqs[unit_reqs.status == "Open"]
+    avg_open_age = float(open_reqs.days_open.mean()) if len(open_reqs) else 0.0
+    low_adoption_cases = int((usecases.adoption_pct < 50).sum())
+    weighted_automation = float((hr_ops.monthly_cases * hr_ops.ai_automation_pct).sum() / max(1, hr_ops.monthly_cases.sum()))
+    narrative = []
+    if open_high_risks or missing_oversight:
+        narrative.append((100 + open_high_risks*4 + missing_oversight*2, "Risk and control readiness", f"{open_high_risks} high-severity risks are marked Open and {missing_oversight} risk records show missing human oversight.", "Require accountable owners, interim safeguards, control-testing evidence and dated closure plans before scaling material AI use cases."))
+    if training_usage_gap > 8:
+        narrative.append((90 + min(20, training_usage_gap), "Learning is ahead of sustained usage", f"Training completion is {training:.1f}% versus active usage of {active:.1f}%, a {training_usage_gap:.1f}-point gap.", "Shift enablement from generic awareness to role-based workflow coaching, manager reinforcement and measured adoption."))
+    if high_exposure_pct >= 35:
+        narrative.append((85 + high_exposure_pct/5, "Role and task transition needs attention", f"{high_exposure:,} of {len(emp):,} people in scope ({high_exposure_pct:.1f}%) are in roles with task exposure of 70% or higher.", "Run task-level reviews for exposed role families, validate work with employees and managers, and define reskilling and redeployment pathways before redesign decisions."))
+    if float(top_skill.gap) >= 25:
+        narrative.append((80 + float(top_skill.gap)/5, "Capability supply may constrain transformation", f"{top_skill['skill']} has the largest modelled demand-supply gap (index {float(top_skill.gap):.1f}).", f"Validate {top_skill['skill']} requirements against the business roadmap, then decide what to build internally, recruit or access through partners."))
+    if len(open_reqs) and avg_open_age >= 35:
+        narrative.append((75 + avg_open_age/10, "Recruitment demand needs intervention", f"{len(open_reqs):,} open synthetic requisitions average {avg_open_age:.1f} days open in this business-unit scope.", "Segment aged roles by criticality and skill scarcity; agree hiring-manager response commitments and review sourcing conversion before adding recruiter capacity."))
+    if low_adoption_cases >= 4:
+        narrative.append((70 + low_adoption_cases, "AI portfolio adoption is uneven", f"{low_adoption_cases} of {len(usecases)} simulated use cases have adoption below 50%.", "Identify workflow friction—fit, access, trust, training or quality—and fix or stop low-adoption use cases rather than counting licences."))
+    if weighted_automation < 55:
+        narrative.append((65 + 55-weighted_automation, "HR service redesign opportunity", f"Volume-weighted automation coverage across HR operations is {weighted_automation:.1f}%.", "Select high-volume employee journeys for simplification and controlled automation; protect exceptions and monitor resolution quality."))
+    narrative.append((60, "Convert modelled productivity into business outcomes", f"The portfolio estimates {monthly_hours:,.0f} hours released monthly and ₹{annual_value:,.1f} lakh annualised capacity value against ₹{spend:,.1f} lakh annual AI run cost.", "Assign business owners to material use cases and document where capacity goes: growth, service, backlog, quality or avoided hiring. Finance must validate any cash benefit."))
+    narrative.sort(key=lambda x: x[0], reverse=True)
+    top_five = narrative[:5]
+    scope = "All business units" if unit == "All" else unit
+    if loc != "All": scope += f" · {loc}"
+    if level != "All": scope += f" · {level}"
+    st.divider()
+    st.markdown("### CHRO executive narrative")
+    st.caption(f"Rules-based briefing generated from the current filters · {scope} · Synthetic demonstration data")
+    st.markdown("#### Executive assessment")
+    st.write(f"The selected view contains **{headcount:,} synthetic employees**. Active AI usage is **{active:.1f}%**, training completion is **{training:.1f}%**, and average task exposure is **{exposure:.1f}%**. The AI portfolio estimates **{monthly_hours:,.0f} hours of capacity released per month**. The leadership challenge is to convert adoption and modelled capacity into measurable business outcomes while building workforce capability and maintaining responsible human oversight.")
+    st.markdown("#### Five priorities requiring leadership attention")
+    for number, (_, title, signal, action) in enumerate(top_five, 1):
+        with st.expander(f"{number}. {title}", expanded=(number == 1)):
+            st.markdown(f"**What the data says:** {signal}")
+            st.markdown(f"**CHRO recommendation:** {action}")
+    st.markdown("#### 30–60–90 day CHRO agenda")
+    agenda = st.columns(3)
+    for col, heading, body in zip(agenda,
+        ["Days 0–30 · Establish the facts", "Days 31–60 · Run interventions", "Days 61–90 · Prove outcomes"],
+        ["Validate baselines and owners; confirm risk controls and human review; select priority roles and workflows.",
+         "Launch role-based coaching, task redesign and capability pathways; address aged critical requisitions and HR service friction.",
+         "Review quality, cycle time, adoption and redeployment; have Finance validate realised or avoided cost; scale only with evidence."]):
+        with col:
+            st.markdown(f"**{heading}**")
+            st.write(body)
+    st.markdown("#### Decisions to request from the leadership team")
+    st.markdown("1. Confirm the priority workflows and role families.\n2. Nominate business owners and a Finance partner for value validation.\n3. Approve risk and human-oversight reviews before scaling.\n4. Track capacity released separately from redeployment and cash savings.")
+    st.markdown("#### CHRO meeting talk track")
+    st.info("Our objective is not to automate for its own sake or turn task exposure into a headcount conversation. It is to redesign work responsibly, improve service and delivery, build skills ahead of demand, and prove where productivity is actually being realised. We will scale only where business value, workforce readiness and governance evidence move together.")
+    report = ["# CHRO Executive Narrative", f"**Scope:** {scope}", "**Data status:** Synthetic demonstration data, not actual company performance.", "", "## Executive assessment", f"{headcount:,} synthetic employees; active AI usage {active:.1f}%; training completion {training:.1f}%; average task exposure {exposure:.1f}%; modelled monthly capacity released {monthly_hours:,.0f} hours.", "", "## Five leadership priorities"]
+    for number, (_, title, signal, action) in enumerate(top_five, 1):
+        report += [f"### {number}. {title}", signal, f"**Recommended action:** {action}", ""]
+    report += ["## 30-60-90 day agenda", "- **0–30 days:** Validate baselines, owners, risk controls and priority workflows/roles.", "- **31–60 days:** Run adoption coaching, task redesign and capability interventions; address critical hiring and HR service friction.", "- **61–90 days:** Validate quality, cycle time, adoption and redeployment; Finance reviews any realised or avoided cost.", "", "## Leadership decisions", "1. Confirm priority workflows and role families.\n2. Nominate business owners and a Finance partner.\n3. Approve risk and human-oversight reviews.\n4. Track released capacity separately from redeployment and cash savings.", "", "## CHRO talk track", "Redesign work responsibly, improve service and delivery, build skills ahead of demand, and prove where productivity is realised. Scale only where business value, workforce readiness and governance evidence move together.", "", "**All data are synthetic and for demonstration only.**"]
+    st.download_button("Download CHRO executive narrative", "\\n".join(report), "chro_executive_narrative.md", "text/markdown")
+    st.caption("This narrative is rules-based and derived from synthetic data and current filters. It is not an AI-generated opinion, actual company report or forecast.")
+
 elif page=="Workforce intelligence":
     st.subheader("Workforce, roles, skills and transition")
     explain("Start here: what this workspace tells you","This workspace describes workforce composition, AI-affected task content, capability and possible skill shortages. Task exposure describes work, not people; it is not a redundancy signal. Use it to prioritise role interviews, skills assessments and learning investments. Validate with employees and role owners; never use synthetic employee scores for individual employment decisions.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
