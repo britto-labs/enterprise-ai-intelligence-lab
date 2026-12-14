@@ -443,7 +443,7 @@ elif page=="Enterprise value realisation":
     open_reqs_value = unit_reqs[unit_reqs.status == "Open"]
     avg_open_days_value = float(open_reqs_value.days_open.mean()) if len(open_reqs_value) else 0.0
     hr_monthly_cases = float(hr_ops.monthly_cases.sum())
-    hr_hours_saved_month = float((hr_ops.monthly_cases * (hr_ops.baseline_hours_per_case - hr_ops.current_hours_per_case).clip(lower=0)).sum())
+    hr_hours_saved_month = float((hr_ops.monthly_cases * (hr_ops.baseline_hours_per_case - hr_ops.current_hours_per_case).clip(lower=0) * hr_ops.ai_automation_pct / 100).sum())
     ai_capacity_annual = float(usecases.annualized_capacity_value_usd.sum())
     ai_run_cost_annual = float(usecases.annual_ai_cost_usd.sum())
 
@@ -466,7 +466,7 @@ elif page=="Enterprise value realisation":
     st.write("Use these controls to stress-test potential value. They are scenario assumptions, not measured outcomes.")
     a1, a2, a3 = st.columns(3)
     with a1:
-        hiring_days_recovered = st.slider("Critical vacancy days recovered", 0, 45, 10, 5, key="ev_hiring_days")
+        hiring_days_recovered = st.slider("Open requisition days recovered", 0, 45, 10, 5, key="ev_hiring_days")
         vacancy_value_per_day = st.number_input("Illustrative gross contribution per vacancy-day (USD)", min_value=0, max_value=10000, value=300, step=50, key="ev_vacancy_value")
     with a2:
         learning_cohort_pct = st.slider("Workforce participating in targeted reskilling", 0, 40, 10, 5, key="ev_learning_cohort")
@@ -492,7 +492,7 @@ elif page=="Enterprise value realisation":
     retention_cost_avoidance = len(emp) * 0.02 * (annual_salary_scope / max(1, len(emp))) * 0.35 * (value_realisation_pct / 100)
 
     initiatives = pd.DataFrame([
-        {"Initiative":"Critical-role hiring acceleration","Accountable function":"Talent Acquisition + business leaders","Benefit category":"Revenue protection","Illustrative gross benefit (USD)":round(vacancy_revenue_protected),"Evidence status":"Synthetic scenario estimate"},
+        {"Initiative":"Open requisition acceleration","Accountable function":"Talent Acquisition + business leaders","Benefit category":"Revenue protection","Illustrative gross benefit (USD)":round(vacancy_revenue_protected),"Evidence status":"Synthetic scenario estimate"},
         {"Initiative":"Targeted reskilling and internal deployment","Accountable function":"L&D + Workforce Planning","Benefit category":"Redeployed capacity value","Illustrative gross benefit (USD)":round(learning_capacity_value),"Evidence status":"Synthetic scenario estimate"},
         {"Initiative":"HR service redesign and automation","Accountable function":"HR Operations","Benefit category":"Capacity value","Illustrative gross benefit (USD)":round(hr_capacity_value),"Evidence status":"Synthetic scenario estimate"},
         {"Initiative":"AI-enabled workflow productivity","Accountable function":"Business owners + Technology","Benefit category":"Capacity value","Illustrative gross benefit (USD)":round(ai_capacity_value),"Evidence status":"Synthetic scenario estimate"},
@@ -502,6 +502,7 @@ elif page=="Enterprise value realisation":
     total_modelled_benefit = float(initiatives["Illustrative gross benefit (USD)"].sum())
     total_cost = float(implementation_investment + annual_programme_run_cost)
     modelled_net_opportunity = total_modelled_benefit - total_cost
+    st.caption("Additional fixed scenario assumptions: HR capacity valued at USD 45 per hour; reskilled deployment contribution at USD 12,000 per person-year; retention assumes avoided exits equal to 2% of the selected population and replacement cost equal to 35% of average base salary. Validate or replace these assumptions before any business case.")
     st.markdown("#### Value opportunity portfolio")
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Illustrative gross opportunity", f"${total_modelled_benefit:,.0f}")
