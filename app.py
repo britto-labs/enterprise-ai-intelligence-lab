@@ -292,12 +292,16 @@ elif page=="Workforce transformation":
     st.subheader("Workforce transformation engine")
     st.write("Translate simulated AI task potential into role redesign, skill transition priorities, reskilling cohorts and future workforce capacity. This is a planning model, not an employee-level employment decision tool.")
     role_view = role_tasks.groupby("job_title", as_index=False).agg(
-        employees=("employees_in_role", "max"),
-        task_exposure=("role_exposure_pct", "mean"),
         automation=("automation_potential_pct", "mean"),
         augmentation=("augmentation_potential_pct", "mean"),
         human_led=("human_led_share_pct", "mean"),
     )
+    scoped_roles = emp.groupby("job_title", as_index=False).agg(
+        employees=("employee_id", "count"),
+        task_exposure=("ai_task_exposure_pct", "mean"),
+        current_proficiency=("ai_proficiency_1_5", "mean"),
+    )
+    role_view = role_view.merge(scoped_roles, on="job_title", how="inner")
     role_view["transition_intensity"] = role_view.automation * 0.65 + role_view.augmentation * 0.35
     role_view["transition_pathway"] = role_view.apply(
         lambda x: "Redesign + reskill" if x.task_exposure >= 70 else ("Augment + build skills" if x.task_exposure >= 50 else "Human-led + AI enablement"), axis=1
@@ -339,7 +343,7 @@ elif page=="Workforce transformation":
     cohort_employees = int(cohort_roles.employees.sum())
     reskill_people = int(round(cohort_employees * participation / 100))
     redeployed_people = int(round(reskill_people * redeployment / 100))
-    avg_gap = float(emp[emp.job_title.isin(cohort_roles.job_title)].ai_proficiency_1_5.mean()) if cohort_employees else 0
+    avg_gap = float(cohort_roles.current_proficiency.mean()) if cohort_employees else 0
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Employees in transition roles", f"{cohort_employees:,}")
     c2.metric("Reskilling cohort", f"{reskill_people:,}")
