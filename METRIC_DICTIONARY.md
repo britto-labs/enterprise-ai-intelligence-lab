@@ -44,3 +44,23 @@ Use stable pseudonymous keys and a documented data contract:
 - AI telemetry: one row per user-workflow-period, aggregated where possible.
 - Finance benefit: one row per validated benefit with evidence, owner and approval.
 - Risk: one row per risk assessment/version, not an overwritten current-state record.
+
+
+## Workforce transformation and business planning metrics
+
+| Metric | Definition | Interpretation guardrail |
+|---|---|---|
+| Role task automation potential | Mean synthetic automation potential across the role's five task categories | Not observed automation, role elimination or job-loss probability |
+| Role task augmentation potential | Mean synthetic share of tasks expected to be supported by AI | Does not imply autonomous execution |
+| Human-led task share | Mean synthetic task share retained for human judgement, interaction or accountability | Not a statement that other work has no human accountability |
+| Transition intensity | 65% automation potential + 35% augmentation potential | Sorting aid for role review, not a workforce action score |
+| Reskilling cohort | Employees in roles above selected task-exposure threshold × participation assumption | Aggregate scenario cohort, not named employee selection |
+| Project gross margin | (Monthly project revenue − monthly delivery cost) / monthly project revenue | Synthetic project economics; not audited margin |
+| Delivery utilisation | Billable FTE-weighted average project utilisation | Depends on the synthetic project population |
+| Bench FTE | Billable headcount × (1 − utilisation) for each synthetic project | Approximate available capacity, not necessarily deployable |
+| Delivery demand FTE | Synthetic project-level estimated delivery requirement | Not a demand forecast |
+| Modelled productivity capacity | Delivery demand FTE × productivity improvement × realisation assumption | Capacity estimate, not cash savings |
+| Redeployed capacity | Modelled productivity capacity × redeployment assumption | Requires suitable work, skills and demand |
+| Indicative capacity requirement | (Delivery demand − redeployed capacity) × (1 + capacity buffer) | Simplified planning output, not a hiring approval |
+| Indicative capacity gap | Maximum of zero and capacity requirement less billable supply plus bench | Does not include skill mix, attrition or ramp time |
+| Indicative capacity surplus | Maximum of zero and available supply less capacity requirement | Not a redundancy recommendation |
