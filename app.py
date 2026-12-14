@@ -254,7 +254,8 @@ if page=="Executive scorecard":
     c1,c2=st.columns(2)
     with c1: st.plotly_chart(px.line(trend,x="month",y=["active_users_pct","training_completion_pct"],markers=True,title="Adoption and training trajectory",labels={"value":"Percent","month":"Month","variable":"Measure"}),use_container_width=True)
     with c2: st.plotly_chart(px.bar(emp.groupby("business_unit",as_index=False).agg(headcount=("employee_id","count"),exposure=("ai_task_exposure_pct","mean")),x="business_unit",y="headcount",color="exposure",title="Workforce distribution and average task exposure"),use_container_width=True)
-    explain("Reading the executive charts","The trend compares active usage with training completion. The workforce chart shows headcount by business unit; colour represents average task exposure.","If training rises faster than usage, learning may not be embedded in workflows. A large unit with high exposure deserves role-level investigation.","Ask leaders to explain the learning-to-usage gap and pilot high-volume workflows. Measure quality, cycle time and employee experience.")    st.markdown("#### CHRO attention areas")
+    explain("Reading the executive charts","The trend compares active usage with training completion. The workforce chart shows headcount by business unit; colour represents average task exposure.","If training rises faster than usage, learning may not be embedded in workflows. A large unit with high exposure deserves role-level investigation.","Ask leaders to explain the learning-to-usage gap and pilot high-volume workflows. Measure quality, cycle time and employee experience.")
+    st.markdown("#### CHRO attention areas")
     flags=[("Workforce transition","Identify high-exposure roles where tasks are changing; validate with managers before workforce decisions."),("Capability build","Prioritise departments with a material demand-supply gap in GenAI, data, cloud and AI governance."),("Value realisation","Separate hours released from capacity redeployed and cash savings actually realised."),("Responsible deployment","Close high-severity risks and missing human-oversight controls before scaling.")]
     for h,b in flags: st.markdown(f"**{h}.** {b}")
 
@@ -270,7 +271,8 @@ elif page=="Workforce intelligence":
     skill_view=skills.groupby("skill",as_index=False)[["demand_index","supply_index","gap_index"]].mean().sort_values("gap_index",ascending=False)
     st.plotly_chart(px.bar(skill_view.head(10),x="gap_index",y="skill",orientation="h",title="Enterprise skills demand-supply gap index"),use_container_width=True)
     st.caption("Exposure is a task-level estimate for demonstration. It does not predict job loss, redundancy or employee performance.")
-    explain("Reading workforce charts","The box plot shows the spread of exposure within units; the department chart compares exposure and proficiency; the skills chart ranks illustrative demand-supply gaps.","Wide distributions mean people in the same unit may do different work. High exposure with low proficiency may indicate a support need, not a person to replace.","Validate gaps with role owners, assess adjacent skills and measure applied capability—not course attendance alone.")    st.dataframe(emp[["employee_id","business_unit","department","job_title","level","location","ai_task_exposure_pct","ai_proficiency_1_5","ai_training_status","critical_skill_gap"]].head(100),use_container_width=True,hide_index=True)
+    explain("Reading workforce charts","The box plot shows the spread of exposure within units; the department chart compares exposure and proficiency; the skills chart ranks illustrative demand-supply gaps.","Wide distributions mean people in the same unit may do different work. High exposure with low proficiency may indicate a support need, not a person to replace.","Validate gaps with role owners, assess adjacent skills and measure applied capability—not course attendance alone.")
+    st.dataframe(emp[["employee_id","business_unit","department","job_title","level","location","ai_task_exposure_pct","ai_proficiency_1_5","ai_training_status","critical_skill_gap"]].head(100),use_container_width=True,hide_index=True)
 
 elif page=="Talent acquisition":
     st.subheader("Talent acquisition & staffing performance")
@@ -306,7 +308,8 @@ elif page=="Productivity & economics":
     with c1: st.plotly_chart(px.bar(u.sort_values("hours_released_month",ascending=False),x="hours_released_month",y="use_case",orientation="h",color="status",title="Monthly hours released by use case"),use_container_width=True)
     with c2: st.plotly_chart(px.scatter(u,x="adoption_pct",y="hours_released_month",size="annual_ai_cost_lakh",color="risk_tier",hover_name="use_case",title="Adoption vs capacity released"),use_container_width=True)
     st.dataframe(u,use_container_width=True,hide_index=True)
-    explain("Reading the AI portfolio charts","The bar chart ranks use cases by estimated hours released. The scatter compares adoption with released hours; bubble size shows annual cost and colour shows risk.","High adoption with low hours may still improve quality or risk. High hours with low adoption suggests unrealised potential. High-cost, high-risk cases need stronger evidence and controls.","Compare business value, output quality, risk, user experience and cost-to-serve—not hours alone.")    st.warning("Capacity value is an illustrative model, not booked savings. Finance validation is required before claiming cost reduction or ROI.")
+    explain("Reading the AI portfolio charts","The bar chart ranks use cases by estimated hours released. The scatter compares adoption with released hours; bubble size shows annual cost and colour shows risk.","High adoption with low hours may still improve quality or risk. High hours with low adoption suggests unrealised potential. High-cost, high-risk cases need stronger evidence and controls.","Compare business value, output quality, risk, user experience and cost-to-serve—not hours alone.")
+    st.warning("Capacity value is an illustrative model, not booked savings. Finance validation is required before claiming cost reduction or ROI.")
 
 elif page=="Adoption & governance":
     st.subheader("AI adoption, employee enablement and responsible use")
@@ -364,7 +367,8 @@ elif page=="Scenario simulator":
     fig.add_trace(go.Bar(name="Redeployed hours",x=["Monthly capacity"],y=[redeployed_hours]))
     fig.update_layout(barmode="group",title="Released vs redeployed capacity",yaxis_title="Hours per month")
     st.plotly_chart(fig,use_container_width=True)
-    explain("Released hours are not headcount","Released hours estimate time freed; redeployed hours are the portion assumed to be used for other work. FTE-equivalent capacity converts hours using a 160-hour planning month.","One FTE-equivalent is a capacity unit, not a person or position. Annualised capacity value is an assumed labour-value translation.","Specify whether capacity supports growth, service, backlog, quality or avoided hiring. Recognise cash savings only when a cost is removed or avoided and Finance confirms it.")    st.markdown("#### CHRO interpretation")
+    explain("Released hours are not headcount","Released hours estimate time freed; redeployed hours are the portion assumed to be used for other work. FTE-equivalent capacity converts hours using a 160-hour planning month.","One FTE-equivalent is a capacity unit, not a person or position. Annualised capacity value is an assumed labour-value translation.","Specify whether capacity supports growth, service, backlog, quality or avoided hiring. Recognise cash savings only when a cost is removed or avoided and Finance confirms it.")
+    st.markdown("#### CHRO interpretation")
     st.write(f"Under these assumptions, the selected population could release approximately **{scenario_hours:,.0f} hours per month**, of which **{redeployed_hours:,.0f} hours** are assumed to be redeployed. That is approximately **{fte_capacity:,.1f} FTE-equivalents of capacity**, not a headcount reduction.")
     st.write(f"The model identifies **{target_reskill:,} employees** for a notional reskilling cohort, with an estimated programme investment of **₹{investment_lakh:,.1f} lakh** over a {horizon_months}-month planning horizon.")
     st.warning("Do not interpret FTE-equivalent capacity as roles to remove. Value should be realised through growth, service improvement, reduced backlog, quality, redeployment or avoided future hiring. Validate time studies, output quality, demand and finance assumptions before using these figures in a business case.")
@@ -417,7 +421,8 @@ elif page=="Workforce transformation":
         task_mix.columns = ["Task pathway", "Share"]
         st.plotly_chart(px.pie(task_mix, names="Task pathway", values="Share", title="Illustrative enterprise task mix"), use_container_width=True)
     st.caption("Task potential is a synthetic estimate based on role exposure and a common task library. It is not a prediction that a role or employee will be eliminated.")
-    explain("Reading role transition and task composition","The role chart ranks job titles by transition intensity. The pie chart shows the average modelled split between automation, augmentation and human-led work.","A higher score means more task content may change; it does not mean a role disappears. Pathways are hypotheses, not decisions.","Run task workshops with employees and managers. Validate actual activities, quality standards, skills and controls before redesigning roles.")    st.markdown("#### Role-level transition register")
+    explain("Reading role transition and task composition","The role chart ranks job titles by transition intensity. The pie chart shows the average modelled split between automation, augmentation and human-led work.","A higher score means more task content may change; it does not mean a role disappears. Pathways are hypotheses, not decisions.","Run task workshops with employees and managers. Validate actual activities, quality standards, skills and controls before redesigning roles.")
+    st.markdown("#### Role-level transition register")
     st.dataframe(role_view.rename(columns={
         "job_title":"Role", "employees":"Employees", "task_exposure":"Task exposure %",
         "automation":"Automation potential %", "augmentation":"AI augmentation %",
@@ -442,7 +447,8 @@ elif page=="Workforce transformation":
     c3.metric("Potential redeployment cohort", f"{redeployed_people:,}")
     c4.metric("Current AI proficiency", f"{avg_gap:.2f}/5" if cohort_employees else "N/A")
     st.markdown("#### Capability priorities")
-    explain("Understanding the reskilling scenario","The exposure threshold selects roles; participation estimates how many receive reskilling; redeployment estimates the share assumed to move into suitable work.","These are assumptions, not observed outcomes. Training does not guarantee readiness; placement depends on vacancies, skills, location and business demand.","Build role-specific pathways, assess before and after training, provide supported work experience and track placement and retention.")    priority_skills = skills.groupby("skill", as_index=False).agg(
+    explain("Understanding the reskilling scenario","The exposure threshold selects roles; participation estimates how many receive reskilling; redeployment estimates the share assumed to move into suitable work.","These are assumptions, not observed outcomes. Training does not guarantee readiness; placement depends on vacancies, skills, location and business demand.","Build role-specific pathways, assess before and after training, provide supported work experience and track placement and retention.")
+    priority_skills = skills.groupby("skill", as_index=False).agg(
         demand=("demand_index", "mean"), supply=("supply_index", "mean"), gap=("gap_index", "mean")
     ).sort_values("gap", ascending=False)
     st.plotly_chart(px.bar(priority_skills.head(10), x="gap", y="skill", orientation="h", title="Enterprise capability gaps to address during transition"), use_container_width=True)
@@ -484,7 +490,8 @@ elif page=="Business & workforce planning":
         bu_economics=scoped_projects.groupby("business_unit",as_index=False).agg(revenue=("monthly_revenue_inr","sum"),cost=("monthly_delivery_cost_inr","sum"),fte=("billable_headcount","sum"))
         bu_economics["margin_pct"]=(bu_economics.revenue-bu_economics.cost)/bu_economics.revenue*100
         st.plotly_chart(px.bar(bu_economics,x="business_unit",y="margin_pct",color="fte",title="Gross margin by business unit"),use_container_width=True)
-    explain("Reading project economics","The scatter compares project revenue with utilisation; larger bubbles mean more billable headcount. The margin chart compares revenue less delivery cost as a percentage of revenue.","High revenue with low utilisation or high utilisation with weak margin are prompts to investigate, not conclusions.","Review scope changes, staffing mix, subcontractor costs, pricing, project health and customer commitments with delivery and finance leaders.")    st.markdown("#### Three-year operating scenario")
+    explain("Reading project economics","The scatter compares project revenue with utilisation; larger bubbles mean more billable headcount. The margin chart compares revenue less delivery cost as a percentage of revenue.","High revenue with low utilisation or high utilisation with weak margin are prompts to investigate, not conclusions.","Review scope changes, staffing mix, subcontractor costs, pricing, project health and customer commitments with delivery and finance leaders.")
+    st.markdown("#### Three-year operating scenario")
     c1,c2,c3=st.columns(3)
     with c1:
         annual_growth=st.slider("Annual revenue growth assumption",0,30,12,1,key="bp_growth")
@@ -525,7 +532,8 @@ elif page=="Business & workforce planning":
         st.plotly_chart(px.line(projection,x="year",y=["delivery_demand_fte","net_capacity_requirement_fte","current_supply_plus_bench_fte"],markers=True,title="Demand vs available capacity"),use_container_width=True)
     with c2:
         st.plotly_chart(px.bar(projection,x="year",y=["indicative_capacity_gap_fte","indicative_capacity_surplus_fte"],barmode="group",title="Indicative capacity gap / surplus"),use_container_width=True)
-    explain("Interpreting the capacity projection","The line chart compares delivery demand, demand after modelled productivity and current supply plus bench. The gap/surplus chart compares requirement with assumed supply.","A gap suggests demand may exceed capacity; a surplus suggests the reverse. Neither is an automatic hiring or redundancy instruction. A nominal surplus can coexist with a shortage of a specific skill or location.","Validate pipeline, project dates, skill mix, redeployment readiness, attrition and sustainable utilisation before making workforce decisions.")    st.markdown("#### Scenario comparison")
+    explain("Interpreting the capacity projection","The line chart compares delivery demand, demand after modelled productivity and current supply plus bench. The gap/surplus chart compares requirement with assumed supply.","A gap suggests demand may exceed capacity; a surplus suggests the reverse. Neither is an automatic hiring or redundancy instruction. A nominal surplus can coexist with a shortage of a specific skill or location.","Validate pipeline, project dates, skill mix, redeployment readiness, attrition and sustainable utilisation before making workforce decisions.")
+    st.markdown("#### Scenario comparison")
     scenarios=[
         ("Base", 5, 0, 0.0),
         ("Moderate AI", 12, 8, 0.55),
