@@ -1,192 +1,223 @@
-import json
-from datetime import datetime
-from pathlib import Path
-
+from __future__ import annotations
+from datetime import date
+import random
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
-from src.pipeline import (
-    refresh_all, load_country_data, load_eurostat_data,
-    load_world_bank_data, load_source_log,
-)
+st.set_page_config(page_title="Enterprise AI Transformation | CHRO Intelligence", page_icon="🧠", layout="wide")
+st.title("Enterprise AI Transformation Intelligence")
+st.caption("A CHRO decision system for workforce transformation, talent, HR operations, productivity, adoption and responsible AI.")
+st.info("DEMO ENVIRONMENT · All employee, financial, operational and AI adoption records are synthetic. They are designed to be internally consistent and are not actual company results.")
 
-st.set_page_config(page_title="Enterprise AI Intelligence Lab", page_icon="🧭", layout="wide")
-st.title("🧭 Enterprise AI Intelligence Lab")
-st.caption("Evidence-led intelligence on AI adoption, workforce exposure, industry transformation and enterprise readiness.")
-st.info("Public indicators describe countries, enterprises or surveyed populations. They are not measurements of any individual company's AI adoption, productivity or ROI.")
+@st.cache_data
+def build_demo_data(seed=42):
+    r = random.Random(seed)
+    units = ["Technology Services", "IT Consulting", "Staffing & Recruitment", "Managed Services", "Corporate Functions"]
+    depts = {
+        "Technology Services":["Application Engineering","Cloud & DevOps","Data & Analytics","Quality Engineering"],
+        "IT Consulting":["Digital Transformation","Enterprise Architecture","Cybersecurity Advisory"],
+        "Staffing & Recruitment":["US Staffing","India Recruitment","Recruitment Process Outsourcing"],
+        "Managed Services":["Infrastructure Operations","Service Desk","Business Process Services"],
+        "Corporate Functions":["Human Resources","Finance","Sales & Marketing","Legal & Compliance"]
+    }
+    cities = ["Bengaluru","Hyderabad","Pune","Chennai","Gurugram","Noida","Mumbai","Kochi"]
+    levels = ["Associate","Senior Associate","Lead","Manager","Senior Manager","Director"]
+    first = ["Aarav","Isha","Vihaan","Ananya","Arjun","Diya","Kabir","Meera","Rohan","Aadhya","Ibrahim","Nisha","Aditya","Sana","Kiran","Tara","Neil","Priya","Dev","Maya"]
+    last = ["Sharma","Rao","Nair","Iyer","Reddy","Patel","Khan","Menon","Das","Kapoor","Thomas","Kulkarni","Bose","Fernandes","Joshi"]
+    roles = {
+        "Application Engineering":["Software Engineer","Senior Software Engineer","Engineering Lead","QA Engineer"],
+        "Cloud & DevOps":["Cloud Engineer","DevOps Engineer","SRE"],
+        "Data & Analytics":["Data Analyst","Data Engineer","Data Scientist"],
+        "Quality Engineering":["QA Analyst","Automation Test Engineer"],
+        "Digital Transformation":["Business Analyst","Transformation Consultant"],
+        "Enterprise Architecture":["Solution Architect","Enterprise Architect"],
+        "Cybersecurity Advisory":["Security Consultant","GRC Analyst"],
+        "US Staffing":["US IT Recruiter","Account Manager","Sourcing Specialist"],
+        "India Recruitment":["Technical Recruiter","Recruitment Lead","Talent Sourcer"],
+        "Recruitment Process Outsourcing":["Recruitment Coordinator","RPO Recruiter"],
+        "Infrastructure Operations":["Systems Engineer","Infrastructure Analyst"],
+        "Service Desk":["Service Desk Analyst","IT Support Specialist"],
+        "Business Process Services":["Process Associate","Operations Analyst"],
+        "Human Resources":["HR Business Partner","HR Operations Specialist","Talent Acquisition Partner","L&D Specialist"],
+        "Finance":["Financial Analyst","Payroll Specialist"],
+        "Sales & Marketing":["Business Development Manager","Marketing Specialist"],
+        "Legal & Compliance":["Compliance Analyst","Contracts Manager"]
+    }
+    rows=[]
+    for i in range(1,1201):
+        unit=r.choice(units); dept=r.choice(depts[unit]); role=r.choice(roles[dept]); level=r.choices(levels,[.30,.25,.20,.14,.08,.03])[0]
+        exp=max(0, round(r.gauss({"Associate":1.5,"Senior Associate":3.5,"Lead":6,"Manager":9,"Senior Manager":12,"Director":16}[level],1.6),1))
+        salary_base={"Associate":5.5,"Senior Associate":8.5,"Lead":13,"Manager":19,"Senior Manager":27,"Director":38}[level]
+        salary=round(max(3.2,r.gauss(salary_base, salary_base*.17)),2)
+        ai_exposure=r.randint(25,95) if dept not in ["Legal & Compliance"] else r.randint(15,65)
+        ai_skill=r.randint(1,5); training=r.choice(["Completed","Completed","In progress","Not started"])
+        usage=r.choices(["Power user","Regular","Occasional","Not active"],[.14,.36,.30,.20])[0]
+        rows.append({"employee_id":f"EMP{i:04d}","employee_name":f"{r.choice(first)} {r.choice(last)}","business_unit":unit,"department":dept,"job_title":role,"level":level,"location":r.choice(cities),"employment_type":r.choices(["Permanent","Contract"],[.78,.22])[0],"tenure_years":exp,"annual_ctc_lakh":salary,"ai_task_exposure_pct":ai_exposure,"ai_proficiency_1_5":ai_skill,"ai_training_status":training,"ai_usage_segment":usage,"manager_id":f"MGR{r.randint(1,95):03d}","performance_rating":r.choices([2,3,4,5],[.08,.34,.45,.13])[0],"critical_skill_gap":r.choice(["GenAI","Cloud","Data Engineering","Cybersecurity","AI Governance","None"])})
+    employees=pd.DataFrame(rows)
+    # Monthly adoption / economics series
+    months=pd.date_range(end=pd.Timestamp.today().replace(day=1),periods=12,freq="MS")
+    trend=[]
+    for j,m in enumerate(months):
+        active=min(.24+j*.043+r.uniform(-.018,.018),.72)
+        trend.append({"month":m,"active_users_pct":round(active*100,1),"training_completion_pct":round(min(32+j*4.2+r.uniform(-2,2),82),1),"hours_released":int(950+j*410+r.randint(-100,100)),"verified_savings_lakh":round(max(0,j*3.8+r.uniform(-2,2)),1),"ai_spend_lakh":round(7.5+j*1.1,1)})
+    trend=pd.DataFrame(trend)
+    # Use-case portfolio
+    workflows=["Resume parsing & matching","Candidate sourcing","Recruiter call summaries","Job description drafting","Interview scheduling","Code generation & review","Test case generation","Incident triage","Knowledge search","Employee query resolution","Payroll exception checks","Invoice processing","Proposal drafting","Sales research","Learning recommendations"]
+    owners=["Talent Acquisition","Engineering","IT Operations","HR Operations","Finance","Sales"]
+    cases=[]
+    for i,w in enumerate(workflows,1):
+        base=r.randint(500,7000); reduction=r.uniform(.12,.62); adoption=r.uniform(.28,.94); cost=r.randint(1,18)
+        released=round(base*reduction*adoption,1); rate=r.uniform(350,950)
+        cases.append({"use_case_id":f"AIU{i:02d}","use_case":w,"function":r.choice(owners),"status":r.choices(["In production","Pilot","Approved","Proposed"],[.48,.22,.18,.12])[0],"monthly_volume":base,"time_reduction_pct":round(reduction*100,1),"adoption_pct":round(adoption*100,1),"hours_released_month":released,"annualized_capacity_value_lakh":round(released*12*rate/100000,1),"annual_ai_cost_lakh":cost,"risk_tier":r.choice(["Low","Medium","High"]),"human_oversight":r.choice(["Required","Required","Sample review","Not defined"]),"owner":r.choice(owners)})
+    usecases=pd.DataFrame(cases)
+    # TA requisitions and funnel
+    reqs=[]
+    for i in range(1,181):
+        unit=r.choice(units[:4]); d=r.choice(sum([depts[u] for u in [unit]],[])); recruiter=r.choice(["Recruiter A","Recruiter B","Recruiter C","Recruiter D","Recruiter E","Recruiter F"])
+        reqs.append({"requisition_id":f"REQ{i:04d}","business_unit":unit,"department":d,"job_title":r.choice(roles[d]),"recruiter":recruiter,"status":r.choices(["Open","Filled","On hold"],[.44,.48,.08])[0],"days_open":r.randint(4,95),"candidates_sourced":r.randint(12,110),"screened":r.randint(6,65),"interviewed":r.randint(2,25),"offers":r.randint(0,5),"hires":r.randint(0,2),"ai_assisted":r.random()<.63,"quality_score":round(r.uniform(2.8,4.8),1)})
+    reqs=pd.DataFrame(reqs)
+    # HR operations
+    processes=["Employee queries","Onboarding","Payroll corrections","Leave & attendance","Benefits administration","Employee letters","Exit processing","Policy search"]
+    ops=[]
+    for p in processes:
+        vol=r.randint(300,1800); auto=r.uniform(.18,.82)
+        ops.append({"process":p,"monthly_cases":vol,"ai_automation_pct":round(auto*100,1),"sla_met_pct":round(r.uniform(86,99),1),"baseline_hours_per_case":round(r.uniform(.25,2.2),2),"current_hours_per_case":round(r.uniform(.12,1.6),2),"cost_per_case_inr":r.randint(120,850),"owner":"HR Operations"})
+    hr_ops=pd.DataFrame(ops)
+    # Skills
+    skill_names=["Generative AI","Prompt engineering","Python","Cloud architecture","Data engineering","Cybersecurity","Consultative selling","Stakeholder management","Talent intelligence","Change management","AI governance","Process mining"]
+    skill_rows=[]
+    for dept in employees.department.unique():
+        subset=employees[employees.department==dept]
+        for skill in skill_names:
+            demand=r.randint(35,90); supply=r.randint(15,95)
+            skill_rows.append({"department":dept,"skill":skill,"demand_index":demand,"supply_index":supply,"gap_index":max(0,demand-supply),"employees_assessed":len(subset)})
+    skills=pd.DataFrame(skill_rows)
+    # governance register
+    risks=[]
+    risk_names=["Unapproved public GenAI use","Customer data exposure","IP / code ownership","Bias in candidate screening","Hallucinated employee policy responses","Inadequate human review","Vendor model changes","Retention of sensitive prompts","Cross-border data handling","AI output quality drift"]
+    for i,n in enumerate(risk_names,1):
+        risks.append({"risk_id":f"R{i:03d}","risk":n,"category":r.choice(["Privacy","Security","Fairness","Legal","Operational","IP"]), "severity":r.choice(["High","Medium","Low"]),"status":r.choice(["Open","Mitigation in progress","Controlled","Accepted"]),"owner":r.choice(["CISO","CHRO","Legal","IT","Business owner"]),"review_date":date.today().isoformat(),"human_oversight":r.choice(["Defined","Partial","Missing"]),"approved_tools_only":r.choice(["Yes","No"])})
+    risks=pd.DataFrame(risks)
+    return employees,trend,usecases,reqs,hr_ops,skills,risks
 
+employees,trend,usecases,reqs,hr_ops,skills,risks=build_demo_data()
 with st.sidebar:
-    st.header("Control centre")
-    page = st.radio("Workspace", [
-        "Executive overview", "Global AI landscape", "Industry intelligence",
-        "Workforce & readiness", "Automation & economics", "Data explorer", "Source monitor"
-    ])
+    st.header("Organisation filters")
+    unit_opts=["All"]+sorted(employees.business_unit.unique())
+    unit=st.selectbox("Business unit",unit_opts)
+    loc_opts=["All"]+sorted(employees.location.unique())
+    loc=st.selectbox("Location",loc_opts)
+    level_opts=["All"]+sorted(employees.level.unique())
+    level=st.selectbox("Seniority",level_opts)
     st.divider()
-    if st.button("↻ Refresh public data", use_container_width=True):
-        with st.spinner("Fetching registered public datasets…"):
-            result = refresh_all()
-        st.success(f"Refresh complete: {result.get('success', 0)} successful, {result.get('failed', 0)} failed.")
-        st.json(result)
-    st.caption("Refresh is on-demand in this prototype. A weekly GitHub Actions workflow is included.")
+    page=st.radio("CHRO workspaces",["Executive scorecard","Workforce intelligence","Talent acquisition","HR operations","Productivity & economics","Adoption & governance","Data explorer"])
+    st.caption("Synthetic demo dataset · 1,200 employee records · reproducible seed")
 
-countries = load_country_data()
-eurostat = load_eurostat_data()
-world_bank = load_world_bank_data()
-source_log = load_source_log()
+emp=employees.copy()
+if unit!="All": emp=emp[emp.business_unit==unit]
+if loc!="All": emp=emp[emp.location==loc]
+if level!="All": emp=emp[emp.level==level]
+unit_reqs=reqs if unit=="All" else reqs[reqs.business_unit==unit]
 
-if countries.empty and eurostat.empty and world_bank.empty:
-    with st.spinner("First run: loading public datasets…"):
-        refresh_all()
-    countries = load_country_data()
-    eurostat = load_eurostat_data()
-    world_bank = load_world_bank_data()
-    source_log = load_source_log()
+def metric_row(items):
+    cols=st.columns(len(items))
+    for c,(label,value,delta) in zip(cols,items):
+        c.metric(label,value,delta)
 
-def metric(label, value, help_text=None):
-    st.metric(label, value, help=help_text)
+if page=="Executive scorecard":
+    st.subheader("Enterprise AI transformation | CHRO view")
+    headcount=len(emp); active=emp.ai_usage_segment.isin(["Power user","Regular"]).mean()*100
+    training=(emp.ai_training_status=="Completed").mean()*100
+    exposure=emp.ai_task_exposure_pct.mean()
+    monthly_hours=usecases.hours_released_month.sum()
+    annual_value=usecases.annualized_capacity_value_lakh.sum()
+    spend=usecases.annual_ai_cost_lakh.sum()
+    roi=(annual_value-spend)/spend*100 if spend else 0
+    metric_row([("Employees in scope",f"{headcount:,}",None),("Active AI users",f"{active:.1f}%","Power + regular"),("AI training completed",f"{training:.1f}%",None),("Average task exposure",f"{exposure:.1f}%","Not job-loss risk")])
+    metric_row([("Hours released / month",f"{monthly_hours:,.0f}",None),("Annualised capacity value",f"₹{annual_value:,.1f}L","Modelled capacity value"),("AI portfolio spend",f"₹{spend:,.1f}L","Annual run cost"),("Indicative net value ratio",f"{roi:.0f}%","Not audited financial ROI")])
+    c1,c2=st.columns(2)
+    with c1: st.plotly_chart(px.line(trend,x="month",y=["active_users_pct","training_completion_pct"],markers=True,title="Adoption and training trajectory",labels={"value":"Percent","month":"Month","variable":"Measure"}),use_container_width=True)
+    with c2: st.plotly_chart(px.bar(emp.groupby("business_unit",as_index=False).agg(headcount=("employee_id","count"),exposure=("ai_task_exposure_pct","mean")),x="business_unit",y="headcount",color="exposure",title="Workforce distribution and average task exposure"),use_container_width=True)
+    st.markdown("#### CHRO attention areas")
+    flags=[("Workforce transition","Identify high-exposure roles where tasks are changing; validate with managers before workforce decisions."),("Capability build","Prioritise departments with a material demand-supply gap in GenAI, data, cloud and AI governance."),("Value realisation","Separate hours released from capacity redeployed and cash savings actually realised."),("Responsible deployment","Close high-severity risks and missing human-oversight controls before scaling.")]
+    for h,b in flags: st.markdown(f"**{h}.** {b}")
 
-if page == "Executive overview":
-    st.subheader("Executive overview")
-    if countries.empty:
-        st.warning("No country snapshot found yet. Select Refresh public data in the sidebar.")
-    else:
-        india = countries[countries["name_en"].eq("India")]
-        c1, c2, c3, c4 = st.columns(4)
-        metric("Countries covered", f"{len(countries):,}")
-        metric("India labour force", f"{india['labour_force'].iloc[0]/1e6:.1f}M" if not india.empty and pd.notna(india["labour_force"].iloc[0]) else "—")
-        metric("India AI-exposed jobs estimate", f"{india['exposed_jobs'].iloc[0]/1e6:.1f}M" if not india.empty and pd.notna(india["exposed_jobs"].iloc[0]) else "—", "Exposure is not job loss or displacement.")
-        metric("Countries with enterprise AI adoption data", f"{countries['eurostat_ai_adoption_pct'].notna().sum():,}")
-        st.markdown("### Global context")
-        left, right = st.columns(2)
-        with left:
-            d = countries.dropna(subset=["aipi"]).sort_values("aipi", ascending=False).head(15)
-            if not d.empty:
-                st.plotly_chart(px.bar(d, x="aipi", y="name_en", orientation="h", title="AI Preparedness Index — selected top 15", labels={"aipi":"Index (0–1)","name_en":"Country"}), use_container_width=True)
-        with right:
-            d = countries.dropna(subset=["exposed_jobs"]).nlargest(15, "exposed_jobs")
-            if not d.empty:
-                st.plotly_chart(px.bar(d, x="exposed_jobs", y="name_en", orientation="h", title="Estimated jobs exposed to AI — top 15", labels={"exposed_jobs":"Estimated jobs","name_en":"Country"}), use_container_width=True)
-        st.caption("Source values retain their original publication date and methodology. Exposure estimates are not job-loss forecasts.")
-    st.markdown("### Enterprise dashboard readiness")
-    st.write("Company-level investment, workflow automation, employee capability, culture and realized productivity are not generally available in public country datasets. Use the company-input template and assessment module to add verified internal evidence.")
+elif page=="Workforce intelligence":
+    st.subheader("Workforce, roles, skills and transition")
+    metric_row([("Employees",f"{len(emp):,}",None),("High task exposure",f"{(emp.ai_task_exposure_pct>=70).mean()*100:.1f}%","70%+ task exposure"),("Avg AI proficiency",f"{emp.ai_proficiency_1_5.mean():.2f}/5",None),("Critical skill gap flagged",f"{(emp.critical_skill_gap!='None').mean()*100:.1f}%",None)])
+    c1,c2=st.columns(2)
+    with c1: st.plotly_chart(px.box(emp,x="business_unit",y="ai_task_exposure_pct",color="business_unit",title="Task exposure by business unit"),use_container_width=True)
+    with c2:
+        d=emp.groupby("department",as_index=False).agg(proficiency=("ai_proficiency_1_5","mean"),exposure=("ai_task_exposure_pct","mean")).sort_values("exposure",ascending=False).head(12)
+        st.plotly_chart(px.bar(d,x="exposure",y="department",orientation="h",color="proficiency",title="Departments: task exposure and AI proficiency"),use_container_width=True)
+    skill_view=skills.groupby("skill",as_index=False)[["demand_index","supply_index","gap_index"]].mean().sort_values("gap_index",ascending=False)
+    st.plotly_chart(px.bar(skill_view.head(10),x="gap_index",y="skill",orientation="h",title="Enterprise skills demand-supply gap index"),use_container_width=True)
+    st.caption("Exposure is a task-level estimate for demonstration. It does not predict job loss, redundancy or employee performance.")
+    st.dataframe(emp[["employee_id","business_unit","department","job_title","level","location","ai_task_exposure_pct","ai_proficiency_1_5","ai_training_status","critical_skill_gap"]].head(100),use_container_width=True,hide_index=True)
 
-elif page == "Global AI landscape":
-    st.subheader("Global AI landscape")
-    if countries.empty:
-        st.warning("Refresh public data to load the country dataset.")
-    else:
-        regions = ["All"] + sorted(countries["region"].dropna().unique().tolist())
-        region = st.selectbox("Region", regions)
-        d = countries if region == "All" else countries[countries["region"] == region]
-        st.dataframe(d[["name_en","region","income","aipi","exposure_pct","exposed_jobs","internet_users_pct","eurostat_ai_adoption_pct","eurostat_year"]].sort_values("exposed_jobs", ascending=False), use_container_width=True, hide_index=True)
-        x = st.selectbox("X axis", ["aipi","internet_users_pct","gdp_per_capita_usd","exposure_pct"])
-        y = st.selectbox("Y axis", ["exposure_pct","aipi","internet_users_pct","gdp_per_capita_usd"], index=0)
-        plot = d.dropna(subset=[x,y])
-        if not plot.empty:
-            st.plotly_chart(px.scatter(plot, x=x, y=y, size="labour_force", color="region", hover_name="name_en", title=f"{y} vs {x}"), use_container_width=True)
+elif page=="Talent acquisition":
+    st.subheader("Talent acquisition & staffing performance")
+    filled=unit_reqs[unit_reqs.status=="Filled"]
+    metric_row([("Requisitions",f"{len(unit_reqs):,}",None),("Open requisitions",f"{(unit_reqs.status=='Open').sum():,}",None),("Avg days open",f"{unit_reqs.days_open.mean():.1f}",None),("AI-assisted reqs",f"{unit_reqs.ai_assisted.mean()*100:.1f}%",None)])
+    metric_row([("Candidates sourced",f"{unit_reqs.candidates_sourced.sum():,}",None),("Screen-to-interview",f"{unit_reqs.interviewed.sum()/max(1,unit_reqs.screened.sum())*100:.1f}%",None),("Offers",f"{unit_reqs.offers.sum():,}",None),("Hires",f"{unit_reqs.hires.sum():,}",None)])
+    c1,c2=st.columns(2)
+    with c1: st.plotly_chart(px.histogram(unit_reqs,x="days_open",color="status",title="Requisition ageing"),use_container_width=True)
+    with c2: st.plotly_chart(px.bar(unit_reqs.groupby("recruiter",as_index=False).agg(reqs=("requisition_id","count"),hires=("hires","sum")),x="recruiter",y="hires",color="reqs",title="Recruiter delivery output"),use_container_width=True)
+    st.dataframe(unit_reqs[["requisition_id","business_unit","job_title","recruiter","status","days_open","candidates_sourced","screened","interviewed","offers","hires","ai_assisted","quality_score"]],use_container_width=True,hide_index=True)
 
-elif page == "Industry intelligence":
-    st.subheader("Industry intelligence")
-    st.markdown("### Public enterprise AI adoption by economic activity")
-    if eurostat.empty:
-        st.warning("Eurostat industry series has not been loaded. Use Refresh public data.")
-    else:
-        if "geo" in eurostat.columns:
-            geos = ["All"] + sorted(eurostat["geo"].dropna().unique().tolist())
-            geo = st.selectbox("Country / geography", geos)
-            if geo != "All":
-                eurostat = eurostat[eurostat["geo"] == geo]
-        st.dataframe(eurostat, use_container_width=True, hide_index=True)
-    st.markdown("### IT services, consulting, staffing and recruitment")
-    st.warning("Comparable public AI adoption measures for staffing/recruitment and IT consulting are not consistently available across countries. Do not infer sector-specific adoption from broad services aggregates.")
-    st.write("The next research layer should map NACE/NAICS industry classifications to official business ICT surveys, then add clearly labelled industry surveys from recruitment and professional-services associations.")
-    st.dataframe(pd.DataFrame([
-        ["IT services","Software development, infrastructure, managed services","Engineering cycle time; defect escape; delivery margin; AI-assisted work share"],
-        ["IT consulting","Technology and management advisory","Consultant utilization; project margin; proposal cycle time; AI-enabled revenue"],
-        ["Staffing","Permanent, contract and contingent workforce","Placements/recruiter; time-to-submit; gross profit/recruiter; redeployment"],
-        ["Recruitment","Internal TA, RPO and executive search","Time-to-fill; quality-of-hire; candidate experience; screening precision"],
-    ], columns=["Industry","Scope","Company KPIs to collect"]), use_container_width=True, hide_index=True)
+elif page=="HR operations":
+    st.subheader("HR service delivery and process automation")
+    ops=hr_ops.copy()
+    ops["hours_released_month"]=ops.monthly_cases*(ops.baseline_hours_per_case-ops.current_hours_per_case)*ops.ai_automation_pct/100
+    ops["monthly_cost_inr"]=ops.monthly_cases*ops.cost_per_case_inr
+    metric_row([("Monthly HR cases",f"{ops.monthly_cases.sum():,}",None),("Weighted automation",f"{(ops.monthly_cases*ops.ai_automation_pct).sum()/ops.monthly_cases.sum():.1f}%",None),("SLA achieved",f"{(ops.monthly_cases*ops.sla_met_pct).sum()/ops.monthly_cases.sum():.1f}%",None),("Hours released / month",f"{ops.hours_released_month.sum():,.0f}",None)])
+    c1,c2=st.columns(2)
+    with c1: st.plotly_chart(px.bar(ops,x="process",y="ai_automation_pct",color="sla_met_pct",title="Automation coverage by HR process"),use_container_width=True)
+    with c2: st.plotly_chart(px.scatter(ops,x="monthly_cases",y="hours_released_month",size="monthly_cost_inr",color="process",title="Process volume vs capacity released"),use_container_width=True)
+    st.dataframe(ops,use_container_width=True,hide_index=True)
 
-elif page == "Workforce & readiness":
-    st.subheader("Workforce capability & enterprise readiness")
-    st.write("Record an organization's readiness. Scores are user-entered assessments, not inferred from public macro data.")
-    dimensions = ["Strategic readiness","Leadership readiness","Workforce readiness","Cultural readiness","Data readiness","Technology readiness","Process readiness","Governance readiness"]
-    scores = {}
-    cols = st.columns(2)
-    for i, dim in enumerate(dimensions):
-        with cols[i % 2]:
-            scores[dim] = st.slider(dim, 1, 5, 3, help="1 = initial; 2 = emerging; 3 = developing; 4 = advanced; 5 = optimized.")
-    overall = sum(scores.values()) / len(scores)
-    st.metric("Assessed AI readiness", f"{overall:.2f} / 5")
-    st.plotly_chart(px.bar(pd.DataFrame({"Dimension":list(scores.keys()),"Score":list(scores.values())}), x="Score", y="Dimension", orientation="h", range_x=[0,5], title="Enterprise AI readiness assessment"), use_container_width=True)
-    st.download_button("Download assessment as CSV", pd.DataFrame([{"dimension":k,"score":v,"assessment_date":datetime.now().date().isoformat()} for k,v in scores.items()]).to_csv(index=False), "ai_readiness_assessment.csv", "text/csv")
-    st.caption("This is a first-pass instrument. Formal use requires evidence standards, assessors, scoring rubrics and calibration.")
+elif page=="Productivity & economics":
+    st.subheader("AI portfolio, productivity and economics")
+    u=usecases.copy()
+    total_hours=u.hours_released_month.sum(); value=u.annualized_capacity_value_lakh.sum(); cost=u.annual_ai_cost_lakh.sum()
+    metric_row([("Use cases",f"{len(u)}",None),("In production",f"{(u.status=='In production').sum()}",None),("Hours released / month",f"{total_hours:,.0f}",None),("Annualised capacity value",f"₹{value:,.1f}L",None)])
+    metric_row([("Annual AI run cost",f"₹{cost:,.1f}L",None),("Modelled net capacity value",f"₹{value-cost:,.1f}L",None),("Average adoption",f"{u.adoption_pct.mean():.1f}%",None),("High-risk use cases",f"{(u.risk_tier=='High').sum()}",None)])
+    c1,c2=st.columns(2)
+    with c1: st.plotly_chart(px.bar(u.sort_values("hours_released_month",ascending=False),x="hours_released_month",y="use_case",orientation="h",color="status",title="Monthly hours released by use case"),use_container_width=True)
+    with c2: st.plotly_chart(px.scatter(u,x="adoption_pct",y="hours_released_month",size="annual_ai_cost_lakh",color="risk_tier",hover_name="use_case",title="Adoption vs capacity released"),use_container_width=True)
+    st.dataframe(u,use_container_width=True,hide_index=True)
+    st.warning("Capacity value is an illustrative model, not booked savings. Finance validation is required before claiming cost reduction or ROI.")
 
-elif page == "Automation & economics":
-    st.subheader("Automation, productivity & AI economics")
-    st.write("Public datasets rarely disclose company-level AI spend, automation throughput, task time saved or realized savings. Enter measured company figures here; blanks are preferable to fabricated benchmarks.")
-    a, b, c = st.columns(3)
-    with a:
-        investment = st.number_input("AI investment (currency units)", min_value=0.0, value=0.0)
-        benefit = st.number_input("Verified attributable benefits", min_value=0.0, value=0.0)
-    with b:
-        eligible = st.number_input("Eligible workflows", min_value=0, value=0, step=1)
-        automated = st.number_input("AI-enabled workflows", min_value=0, value=0, step=1)
-    with c:
-        baseline_hours = st.number_input("Baseline hours for comparable output", min_value=0.0, value=0.0)
-        actual_hours = st.number_input("Current hours for comparable output", min_value=0.0, value=0.0)
-    roi = ((benefit-investment)/investment*100) if investment else None
-    coverage = automated/eligible*100 if eligible else None
-    saved = baseline_hours-actual_hours
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Net ROI", f"{roi:.1f}%" if roi is not None else "—")
-    m2.metric("Workflow coverage", f"{coverage:.1f}%" if coverage is not None else "—")
-    m3.metric("Hours released", f"{saved:,.1f}" if baseline_hours or actual_hours else "—")
-    st.caption("ROI requires attributable benefits net of implementation and operating costs. Hours released are not cash savings.")
-    template = pd.DataFrame(columns=["period","business_unit","workflow","eligible_workflows","ai_enabled_workflows","baseline_hours","actual_hours","ai_cost","verified_benefit","source_evidence","owner"])
-    st.download_button("Download company KPI input template", template.to_csv(index=False), "company_ai_kpi_template.csv", "text/csv")
+elif page=="Adoption & governance":
+    st.subheader("AI adoption, employee enablement and responsible use")
+    metric_row([("Power + regular users",f"{emp.ai_usage_segment.isin(['Power user','Regular']).mean()*100:.1f}%",None),("Training complete",f"{(emp.ai_training_status=='Completed').mean()*100:.1f}%",None),("Open risks",f"{(risks.status=='Open').sum()}",None),("High severity risks",f"{(risks.severity=='High').sum()}",None)])
+    c1,c2=st.columns(2)
+    with c1: st.plotly_chart(px.histogram(emp,x="ai_usage_segment",color="business_unit",title="AI usage segments"),use_container_width=True)
+    with c2: st.plotly_chart(px.histogram(risks,x="severity",color="status",title="AI risk register by severity and status"),use_container_width=True)
+    st.markdown("#### AI governance register")
+    st.dataframe(risks,use_container_width=True,hide_index=True)
+    st.markdown("#### Adoption and capability gaps")
+    gap=emp.groupby(["business_unit","ai_training_status"],as_index=False).size()
+    st.plotly_chart(px.bar(gap,x="business_unit",y="size",color="ai_training_status",title="Training status by business unit"),use_container_width=True)
+    st.caption("Governance fields are a demo register. Production use requires named accountable owners, evidence, review cadence and policy controls.")
 
-elif page == "Data explorer":
-    st.subheader("Data explorer")
-    tab1, tab2, tab3 = st.tabs(["Country dataset","Eurostat dataset","World Bank indicators"])
-    with tab1:
-        if not countries.empty:
-            st.dataframe(countries, use_container_width=True, hide_index=True)
-            st.download_button("Download country data CSV", countries.to_csv(index=False), "ai_jobs_countries.csv", "text/csv")
-        else:
-            st.info("No country data loaded.")
-    with tab2:
-        if not eurostat.empty:
-            st.dataframe(eurostat, use_container_width=True, hide_index=True)
-            st.download_button("Download Eurostat CSV", eurostat.to_csv(index=False), "eurostat_ai_adoption.csv", "text/csv")
-        else:
-            st.info("No Eurostat data loaded.")
-    with tab3:
-        if not world_bank.empty:
-            st.dataframe(world_bank, use_container_width=True, hide_index=True)
-            st.download_button("Download World Bank CSV", world_bank.to_csv(index=False), "world_bank_indicators.csv", "text/csv")
-            choices = sorted(world_bank["indicator_label"].dropna().unique().tolist())
-            selected = st.selectbox("Indicator", choices)
-            w = world_bank[world_bank["indicator_label"] == selected].copy()
-            w["value"] = pd.to_numeric(w["value"], errors="coerce")
-            w["date"] = pd.to_numeric(w["date"], errors="coerce")
-            countries_pick = st.multiselect("Countries", sorted(w["country"].dropna().unique().tolist()), default=["India"] if "India" in w["country"].values else [])
-            if countries_pick:
-                w = w[w["country"].isin(countries_pick)]
-            st.plotly_chart(px.line(w.dropna(subset=["value","date"]), x="date", y="value", color="country", markers=True, title=selected), use_container_width=True)
-        else:
-            st.info("No World Bank data loaded.")
+else:
+    st.subheader("Synthetic data explorer")
+    st.write("Download the underlying datasets, inspect field definitions and use them as a starting point for a real HRIS / ATS / finance / learning data model.")
+    datasets={"employees":employees,"ai_adoption_trend":trend,"ai_use_cases":usecases,"requisitions":reqs,"hr_operations":hr_ops,"skills_gap":skills,"ai_risk_register":risks}
+    for name,df in datasets.items():
+        with st.expander(f"{name} · {len(df):,} rows"):
+            st.dataframe(df.head(250),use_container_width=True,hide_index=True)
+            st.download_button(f"Download {name}.csv",df.to_csv(index=False).encode("utf-8"),f"{name}.csv","text/csv",key=f"dl_{name}")
+    st.markdown("#### Data model and definitions")
+    st.markdown("- **Employee grain:** one row per synthetic employee; role, level, location, compensation, exposure, proficiency and training.
+- **Use-case grain:** one row per AI workflow; volume, adoption, time reduction, released capacity, cost and risk.
+- **Recruitment grain:** one row per requisition; sourcing funnel, recruiter, ageing and AI assistance.
+- **HR operations grain:** one row per service process; volume, SLA, cycle time and automation.
+- **Governance grain:** one row per risk; severity, status, ownership and human oversight.")
+    st.caption("All records are generated locally from a fixed random seed. No employee data is collected or transmitted.")
 
-elif page == "Source monitor":
-    st.subheader("Source monitor & provenance")
-    if source_log.empty:
-        st.info("No refresh log yet. Run a data refresh.")
-    else:
-        st.dataframe(source_log.sort_values("retrieved_at", ascending=False), use_container_width=True, hide_index=True)
-    st.markdown("### Registered sources")
-    st.dataframe(pd.DataFrame([
-        ["AI Jobs Observatory","187-country AI/jobs dataset","JSON","Weekly publisher update","CC BY 4.0","https://aijobsobservatory.com/en/data/"],
-        ["Eurostat","AI by NACE activity (isoc_eb_ain2)","Statistics API / JSON-stat","Eurostat updates","Reuse with attribution","https://ec.europa.eu/eurostat/databrowser/view/isoc_eb_ain2/default/table?lang=en"],
-        ["World Bank","WDI labour force, GDP per capita, internet, services employment, unemployment and ICT exports","JSON API","Indicator-dependent","CC BY 4.0","https://datahelpdesk.worldbank.org/knowledgebase/articles/889392"],
-    ], columns=["Publisher","Dataset","Format","Cadence","Reuse","Source"]), use_container_width=True, hide_index=True)
+st.divider()
+st.caption("Enterprise AI Transformation Intelligence · CHRO prototype · Synthetic demonstration data · Built for decision support, not employment decisions.")
