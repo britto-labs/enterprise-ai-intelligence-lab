@@ -64,3 +64,22 @@ Use stable pseudonymous keys and a documented data contract:
 | Indicative capacity requirement | (Delivery demand − redeployed capacity) × (1 + capacity buffer) | Simplified planning output, not a hiring approval |
 | Indicative capacity gap | Maximum of zero and capacity requirement less billable supply plus bench | Does not include skill mix, attrition or ramp time |
 | Indicative capacity surplus | Maximum of zero and available supply less capacity requirement | Not a redundancy recommendation |
+
+
+## Enterprise value realisation workspace
+
+| Metric | Prototype definition | Production source | Guardrail |
+|---|---|---|---|
+| Annual salary run-rate | Sum of synthetic annual base salary in selected workforce scope | Payroll / HRIS | Excludes employer taxes, benefits, bonus, equity, contractors not in payroll and other loaded costs. |
+| Monthly project revenue | Sum of synthetic monthly project revenue in selected project scope | Finance / ERP / PSA | Portfolio subset, not enterprise revenue or audited revenue. |
+| Project gross profit | Project revenue less modelled direct delivery cost | Finance / ERP / PSA | Excludes overhead, sales, corporate and other indirect costs. |
+| Gross profit per project FTE | Monthly project gross profit divided by project billable headcount | Finance + PSA | Project portfolio proxy; not company-wide workforce productivity. |
+| Vacancy revenue protection | Open requisitions × assumed days recovered × assumed contribution per vacancy-day | ATS + project start dates + Finance | Scenario estimate; requires criticality, vacancy-to-demand link and a validated counterfactual. |
+| Reskilling deployment value | Assumed cohort × deployment rate × assumed annual contribution per deployed person | LMS + skills + HRIS + PSA + Finance | Scenario only; verify proficiency, assignment, retention, incremental output and avoid overlap with bench benefits. |
+| HR automation capacity value | Estimated process hours reduced × assumed loaded hourly rate × 12 | Case management + time study + Finance | Capacity value, not cash savings; validate case quality, volumes and actual redeployment. |
+| AI workflow capacity value | Existing modelled annualised use-case capacity value × realisation assumption | AI telemetry + workflow data + Finance | Not realised savings; include implementation and full run costs and verify quality. |
+| Bench deployment gross profit potential | Bench FTE × modelled gross profit per project FTE × 12 × deployment assumptions | PSA + skills + project finance | Potential only; match skills, location, timing, demand and avoid double counting. |
+| Retention cost avoidance | Assumed avoided exits × average salary × replacement-cost factor | HRIS + payroll + Finance | Scenario estimate; requires observed regretted attrition, replacement cost and causal evidence. |
+| Net opportunity | Sum of illustrative gross benefits less selected investment and run cost | Finance benefit ledger | Arithmetic scenario only; not ROI, cash savings or a validated business case. |
+
+**Evidence stages:** Estimated (assumption/model); Measured (observed against comparable baseline); Finance-validated (approved attribution and full costs); Realised (supported by actual financial or operating records). These stages must never be inferred from one another.
