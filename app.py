@@ -112,7 +112,7 @@ with st.sidebar:
     level_opts=["All"]+sorted(employees.level.unique())
     level=st.selectbox("Seniority",level_opts)
     st.divider()
-    page=st.radio("CHRO workspaces",["Executive scorecard","Workforce intelligence","Talent acquisition","HR operations","Productivity & economics","Adoption & governance","Data explorer"])
+    page=st.radio("CHRO workspaces",["Executive scorecard","Workforce intelligence","Talent acquisition","HR operations","Productivity & economics","Adoption & governance","Scenario simulator","Data explorer"])
     st.caption("Synthetic demo dataset · 1,200 employee records · reproducible seed")
 
 emp=employees.copy()
@@ -201,11 +201,11 @@ elif page=="Adoption & governance":
     st.markdown("#### Adoption and capability gaps")
     gap=emp.groupby(["business_unit","ai_training_status"],as_index=False).size()
     st.plotly_chart(px.bar(gap,x="business_unit",y="size",color="ai_training_status",title="Training status by business unit"),use_container_width=True)
-    st.caption("Governance fields are a demo register. Production use requires named accountable owners, evidence, review cadence and policy controls.")
+    st.caption("Governance fields are simulated and illustrate the type of control evidence a CHRO should review.")
 
 else:
     st.subheader("Synthetic data explorer")
-    st.write("Download the underlying datasets, inspect field definitions and use them as a starting point for a real HRIS / ATS / finance / learning data model.")
+    st.write("Download and inspect the complete simulated company datasets. No external system connections are required or expected for this demonstration.")
     datasets={"employees":employees,"ai_adoption_trend":trend,"ai_use_cases":usecases,"requisitions":reqs,"hr_operations":hr_ops,"skills_gap":skills,"ai_risk_register":risks}
     for name,df in datasets.items():
         with st.expander(f"{name} · {len(df):,} rows"):
