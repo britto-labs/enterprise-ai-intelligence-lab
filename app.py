@@ -8,53 +8,69 @@ import streamlit as st
 
 st.set_page_config(page_title="Enterprise AI Transformation Intelligence | Executive Workforce Office", page_icon="🧠", layout="wide")
 
-# Executive visual system: restrained enterprise colours, no external assets or runtime dependencies.
+# Executive visual system: restrained, accessible colour with no external assets.
 st.markdown("""
 <style>
 :root {
-  --ink: #203047;
-  --muted: #63748a;
-  --navy: #233b5d;
-  --teal: #168b88;
-  --blue: #4c78a8;
-  --green: #4f9275;
-  --amber: #c28a3c;
-  --line: #e4eaf0;
+  --ink: #23344d;
+  --muted: #64758b;
+  --navy: #294767;
+  --blue: #527fa8;
+  --teal: #398f8a;
+  --green: #6b987c;
+  --amber: #bd9150;
+  --plum: #8878a6;
+  --line: #e2e9ef;
 }
-.stApp { background: #f7f9fc; color: var(--ink); }
-[data-testid="stHeader"] { background: rgba(247,249,252,.92); }
+.stApp { background: linear-gradient(180deg, #f3f7fb 0%, #fbfcfe 260px, #f7f9fc 100%); color: var(--ink); }
+[data-testid="stHeader"] { background: rgba(243,247,251,.94); }
 h1, h2, h3 { color: var(--navy); letter-spacing: -0.025em; }
-h1 { border-bottom: 3px solid #d7e7e9; padding-bottom: .55rem; }
-[data-testid="stSidebar"] { background: #eef3f8; border-right: 1px solid var(--line); }
+h1 {
+  background: linear-gradient(105deg, #e4eef6 0%, #e2f0ed 55%, #f4eee3 100%);
+  border: 1px solid #dce7ec; border-radius: 15px; padding: 20px 24px;
+  box-shadow: 0 3px 12px rgba(35,52,77,.045);
+}
+h2 { border-left: 4px solid #6e9eaa; padding-left: 11px; margin-top: 1.1rem; }
+h3 { color: #456783; }
+[data-testid="stSidebar"] { background: linear-gradient(180deg, #eaf1f7 0%, #f1f5f8 100%); border-right: 1px solid var(--line); }
 [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: var(--navy); }
+[data-testid="stSidebar"] [data-testid="stRadio"] label { border-radius: 8px; padding: 4px 7px; }
 [data-testid="stMetric"] {
   background: linear-gradient(145deg, #ffffff 0%, #f0f5f9 100%);
-  border: 1px solid #e0e8ef;
-  border-left: 4px solid var(--teal);
-  border-radius: 12px;
-  padding: 14px 15px 12px 15px;
-  box-shadow: 0 2px 8px rgba(32,48,71,.045);
-  min-height: 112px;
+  border: 1px solid #e0e8ef; border-left: 4px solid var(--teal);
+  border-radius: 12px; padding: 14px 15px 12px 15px;
+  box-shadow: 0 3px 10px rgba(32,48,71,.055); min-height: 112px;
+  transition: transform .15s ease, box-shadow .15s ease;
 }
-[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(4n+1) [data-testid="stMetric"] { border-left-color: #4c78a8; }
-[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(4n+2) [data-testid="stMetric"] { border-left-color: #168b88; }
-[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(4n+3) [data-testid="stMetric"] { border-left-color: #4f9275; }
-[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(4n) [data-testid="stMetric"] { border-left-color: #c28a3c; }
+[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(4n+1) [data-testid="stMetric"] { border-left-color: #527fa8; background: linear-gradient(145deg,#fff,#edf3f9); }
+[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(4n+2) [data-testid="stMetric"] { border-left-color: #398f8a; background: linear-gradient(145deg,#fff,#edf7f5); }
+[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(4n+3) [data-testid="stMetric"] { border-left-color: #6b987c; background: linear-gradient(145deg,#fff,#f0f6f0); }
+[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(4n) [data-testid="stMetric"] { border-left-color: #bd9150; background: linear-gradient(145deg,#fff,#faf5ec); }
 [data-testid="stMetricLabel"] p { color: #52657b; font-weight: 650; }
 [data-testid="stMetricValue"] { color: #203047; font-weight: 750; }
-[data-testid="stAlert"] { border-radius: 12px; }
-[data-testid="stExpander"] { border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-[data-testid="stPlotlyChart"] { background: #fff; border: 1px solid #e7edf2; border-radius: 12px; padding: 6px; }
+[data-testid="stAlert"] { border-radius: 12px; border-left-width: 4px; }
+[data-testid="stExpander"] { border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.92); }
+[data-testid="stPlotlyChart"] { background: #fff; border: 1px solid #e3eaf0; border-radius: 13px; padding: 7px; box-shadow: 0 3px 12px rgba(32,48,71,.045); }
+[data-testid="stDataFrame"] { border: 1px solid #e2e9ef; border-radius: 10px; overflow: hidden; }
 hr { border-color: #dfe7ee; }
-.stButton > button, .stDownloadButton > button { border-radius: 9px; border: 1px solid #b8d2d5; }
+.stButton > button, .stDownloadButton > button { border-radius: 9px; border: 1px solid #b8d2d5; background: #edf5f4; color: #285d61; font-weight: 650; }
+.stButton > button:hover, .stDownloadButton > button:hover { border-color: #6b9e9c; background: #e1efed; color: #214e52; }
 small, [data-testid="stCaptionContainer"] { color: var(--muted); }
 </style>
 """, unsafe_allow_html=True)
 
-# Consistent chart styling across all workspaces.
-px.defaults.template = "plotly_white"
-px.defaults.color_discrete_sequence = ["#4c78a8", "#168b88", "#4f9275", "#c28a3c", "#8b79a8", "#6b879e", "#c47d6b"]
-px.defaults.color_continuous_scale = ["#e7f1f2", "#83b8b4", "#168b88", "#245b68"]
+# A consistent, accessible chart palette and typography across all workspaces.
+px.defaults.template = go.layout.Template(layout=go.Layout(
+    font=dict(family="Inter, Segoe UI, sans-serif", color="#34465d", size=12),
+    title=dict(font=dict(size=16, color="#294767"), x=0.02, xanchor="left"),
+    paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#ffffff",
+    colorway=["#527fa8", "#398f8a", "#6b987c", "#bd9150", "#8878a6", "#6d91a6", "#c47d6b"],
+    xaxis=dict(showgrid=True, gridcolor="#edf1f5", zerolinecolor="#dfe6ed", linecolor="#dfe6ed"),
+    yaxis=dict(showgrid=True, gridcolor="#edf1f5", zerolinecolor="#dfe6ed", linecolor="#dfe6ed"),
+    legend=dict(bgcolor="rgba(255,255,255,.75)", bordercolor="#e7edf2", borderwidth=0)
+))
+px.defaults.color_discrete_sequence = ["#527fa8", "#398f8a", "#6b987c", "#bd9150", "#8878a6", "#6d91a6", "#c47d6b"]
+px.defaults.color_continuous_scale = ["#eaf1f7", "#a9c4d4", "#6da9a6", "#398f8a", "#285b68"]
 
 st.title("Enterprise AI Transformation Intelligence")
 st.caption("Executive decision intelligence across workforce strategy, talent, operating performance, AI value realisation and responsible transformation.")
@@ -305,7 +321,7 @@ def metric_row(items):
         c.metric(label,value,delta,help=METRIC_HELP.get(label,"Illustrative metric from illustrative dataset. See this page's interpretation notes."))
 
 if page=="Executive scorecard":
-    st.subheader("Enterprise AI transformation | CHRO view")
+    st.subheader("Executive performance & transformation overview")
     explain("Start here: what this workspace tells you","This is the leadership cockpit: workforce readiness, usage, potential work redesign and AI economics. Read the first metric row as people and readiness, and the second as modelled capacity and cost. Adoption is not productivity; capacity value is not cash saved. Agree the outcomes that matter, assign owners and have Finance validate benefits before using them in budgets or board packs.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
     headcount=len(emp); active=emp.ai_usage_segment.isin(["Power user","Regular"]).mean()*100
     training=(emp.ai_training_status=="Completed").mean()*100
@@ -317,8 +333,8 @@ if page=="Executive scorecard":
     metric_row([("Employees in scope",f"{headcount:,}",None),("Active AI users",f"{active:.1f}%","Power + regular"),("AI training completed",f"{training:.1f}%",None),("Average task exposure",f"{exposure:.1f}%","Not job-loss risk")])
     metric_row([("Hours released / month",f"{monthly_hours:,.0f}",None),("Annualised capacity value",f"${annual_value:,.0f}","Modelled capacity value"),("AI portfolio spend",f"${spend:,.0f}","Annual run cost"),("Indicative net value ratio",f"{roi:.0f}%","Not audited financial ROI")])
     c1,c2=st.columns(2)
-    with c1: st.plotly_chart(px.line(trend,x="month",y=["active_users_pct","training_completion_pct"],markers=True,title="Adoption and training trajectory",labels={"value":"Percent","month":"Month","variable":"Measure"}),use_container_width=True)
-    with c2: st.plotly_chart(px.bar(emp.groupby("business_unit",as_index=False).agg(headcount=("employee_id","count"),exposure=("ai_task_exposure_pct","mean")),x="business_unit",y="headcount",color="exposure",title="Workforce distribution and average task exposure"),use_container_width=True)
+    with c1: st.plotly_chart(px.line(trend,x="month",y=["active_users_pct","training_completion_pct"],markers=True,title="AI adoption and workforce enablement trend",labels={"value":"Percent","month":"Month","variable":"Measure"}),use_container_width=True)
+    with c2: st.plotly_chart(px.bar(emp.groupby("business_unit",as_index=False).agg(headcount=("employee_id","count"),exposure=("ai_task_exposure_pct","mean")),x="business_unit",y="headcount",color="exposure",title="Workforce composition by business unit and task exposure"),use_container_width=True)
     explain("Reading the executive charts","The trend compares active usage with training completion. The workforce chart shows headcount by business unit; colour represents average task exposure.","If training rises faster than usage, learning may not be embedded in workflows. A large unit with high exposure deserves role-level investigation.","Ask leaders to explain the learning-to-usage gap and pilot high-volume workflows. Measure quality, cycle time and employee experience.")
     st.markdown("#### CHRO attention areas")
     flags=[("Workforce transition","Identify high-exposure roles where tasks are changing; validate with managers before workforce decisions."),("Capability build","Prioritise departments with a material demand-supply gap in GenAI, data, cloud and AI governance."),("Value realisation","Separate hours released from capacity redeployed and cash savings actually realised."),("Responsible deployment","Close high-severity risks and missing human-oversight controls before scaling.")]
@@ -395,12 +411,12 @@ elif page=="Workforce intelligence":
     explain("Start here: what this workspace tells you","This workspace describes workforce composition, AI-affected task content, capability and possible skill shortages. Task exposure describes work, not people; it is not a redundancy signal. Use it to prioritise role interviews, skills assessments and learning investments. Validate with employees and role owners; never use modelled workforce indicators for individual employment decisions.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
     metric_row([("Employees",f"{len(emp):,}",None),("High task exposure",f"{(emp.ai_task_exposure_pct>=70).mean()*100:.1f}%","70%+ task exposure"),("Avg AI proficiency",f"{emp.ai_proficiency_1_5.mean():.2f}/5",None),("Critical skill gap flagged",f"{(emp.critical_skill_gap!='None').mean()*100:.1f}%",None)])
     c1,c2=st.columns(2)
-    with c1: st.plotly_chart(px.box(emp,x="business_unit",y="ai_task_exposure_pct",color="business_unit",title="Task exposure by business unit"),use_container_width=True)
+    with c1: st.plotly_chart(px.box(emp,x="business_unit",y="ai_task_exposure_pct",color="business_unit",title="AI task exposure distribution across business units"),use_container_width=True)
     with c2:
         d=emp.groupby("department",as_index=False).agg(proficiency=("ai_proficiency_1_5","mean"),exposure=("ai_task_exposure_pct","mean")).sort_values("exposure",ascending=False).head(12)
-        st.plotly_chart(px.bar(d,x="exposure",y="department",orientation="h",color="proficiency",title="Departments: task exposure and AI proficiency"),use_container_width=True)
+        st.plotly_chart(px.bar(d,x="exposure",y="department",orientation="h",color="proficiency",title="Department-level task exposure and AI proficiency"),use_container_width=True)
     skill_view=skills.groupby("skill",as_index=False)[["demand_index","supply_index","gap_index"]].mean().sort_values("gap_index",ascending=False)
-    st.plotly_chart(px.bar(skill_view.head(10),x="gap_index",y="skill",orientation="h",title="Enterprise skills demand-supply gap index"),use_container_width=True)
+    st.plotly_chart(px.bar(skill_view.head(10),x="gap_index",y="skill",orientation="h",title="Priority capability gaps: demand compared with available skills"),use_container_width=True)
     st.caption("Exposure is a task-level estimate for planning purposes. It does not predict job loss, redundancy or employee performance.")
     explain("Reading workforce charts","The box plot shows the spread of exposure within units; the department chart compares exposure and proficiency; the skills chart ranks illustrative demand-supply gaps.","Wide distributions mean people in the same unit may do different work. High exposure with low proficiency may indicate a support need, not a person to replace.","Validate gaps with role owners, assess adjacent skills and measure applied capability—not course attendance alone.")
     st.dataframe(emp[["employee_id","business_unit","department","job_title","level","location","ai_task_exposure_pct","ai_proficiency_1_5","ai_training_status","critical_skill_gap"]].head(100),use_container_width=True,hide_index=True)
@@ -412,8 +428,8 @@ elif page=="Talent acquisition":
     metric_row([("Requisitions",f"{len(unit_reqs):,}",None),("Open requisitions",f"{(unit_reqs.status=='Open').sum():,}",None),("Avg days open",f"{unit_reqs.days_open.mean():.1f}",None),("AI-assisted reqs",f"{unit_reqs.ai_assisted.mean()*100:.1f}%",None)])
     metric_row([("Candidates sourced",f"{unit_reqs.candidates_sourced.sum():,}",None),("Screen-to-interview",f"{unit_reqs.interviewed.sum()/max(1,unit_reqs.screened.sum())*100:.1f}%",None),("Offers",f"{unit_reqs.offers.sum():,}",None),("Hires",f"{unit_reqs.hires.sum():,}",None)])
     c1,c2=st.columns(2)
-    with c1: st.plotly_chart(px.histogram(unit_reqs,x="days_open",color="status",title="Requisition ageing"),use_container_width=True)
-    with c2: st.plotly_chart(px.bar(unit_reqs.groupby("recruiter",as_index=False).agg(reqs=("requisition_id","count"),hires=("hires","sum")),x="recruiter",y="hires",color="reqs",title="Recruiter delivery output"),use_container_width=True)
+    with c1: st.plotly_chart(px.histogram(unit_reqs,x="days_open",color="status",title="Open requisition ageing profile"),use_container_width=True)
+    with c2: st.plotly_chart(px.bar(unit_reqs.groupby("recruiter",as_index=False).agg(reqs=("requisition_id","count"),hires=("hires","sum")),x="recruiter",y="hires",color="reqs",title="Recruiter workload and hiring outcomes"),use_container_width=True)
     st.dataframe(unit_reqs[["requisition_id","business_unit","job_title","recruiter","status","days_open","candidates_sourced","screened","interviewed","offers","hires","ai_assisted","quality_score"]],use_container_width=True,hide_index=True)
     explain("Reading requisition ageing and recruiter output","Ageing prioritises roles by time open. Recruiter output compares hires with requisition workload.","Ageing is a signal, not a diagnosis. Recruiters handling harder roles or larger workloads should not be compared on raw hires alone.","Segment by role difficulty, priority, recruiter capacity and manager responsiveness. Pair speed with quality and candidate experience.")
 elif page=="HR operations":
@@ -424,8 +440,8 @@ elif page=="HR operations":
     ops["monthly_cost_usd"]=ops.monthly_cases*ops.cost_per_case_usd
     metric_row([("Monthly HR cases",f"{ops.monthly_cases.sum():,}",None),("Weighted automation",f"{(ops.monthly_cases*ops.ai_automation_pct).sum()/ops.monthly_cases.sum():.1f}%",None),("SLA achieved",f"{(ops.monthly_cases*ops.sla_met_pct).sum()/ops.monthly_cases.sum():.1f}%",None),("Hours released / month",f"{ops.hours_released_month.sum():,.0f}",None)])
     c1,c2=st.columns(2)
-    with c1: st.plotly_chart(px.bar(ops,x="process",y="ai_automation_pct",color="sla_met_pct",title="Automation coverage by HR process"),use_container_width=True)
-    with c2: st.plotly_chart(px.scatter(ops,x="monthly_cases",y="hours_released_month",size="monthly_cost_usd",color="process",title="Process volume vs capacity released"),use_container_width=True)
+    with c1: st.plotly_chart(px.bar(ops,x="process",y="ai_automation_pct",color="sla_met_pct",title="HR process automation coverage and service performance"),use_container_width=True)
+    with c2: st.plotly_chart(px.scatter(ops,x="monthly_cases",y="hours_released_month",size="monthly_cost_usd",color="process",title="HR service demand compared with capacity released"),use_container_width=True)
     st.dataframe(ops,use_container_width=True,hide_index=True,column_config={"cost_per_case_usd":st.column_config.NumberColumn("Cost per case (USD)",format="$%.2f"),"monthly_cost_usd":st.column_config.NumberColumn("Monthly process cost (USD)",format="$%.0f")})
     explain("Reading HR process charts","The bar chart compares automation coverage and SLA performance. The scatter compares case volume with estimated hours released; bubble size represents process cost.","High-volume processes with low automation and weak SLA may be redesign candidates. A large cost bubble is not proof of savings.","Map the employee journey, remove avoidable contacts, pilot with human escalation and measure quality before scaling.")
 elif page=="Productivity & economics":
@@ -436,9 +452,9 @@ elif page=="Productivity & economics":
     metric_row([("Use cases",f"{len(u)}",None),("In production",f"{(u.status=='In production').sum()}",None),("Hours released / month",f"{total_hours:,.0f}",None),("Annualised capacity value",f"${value:,.0f}",None)])
     metric_row([("Annual AI run cost",f"${cost:,.0f}",None),("Modelled net capacity value",f"${value-cost:,.0f}",None),("Average adoption",f"{u.adoption_pct.mean():.1f}%",None),("High-risk use cases",f"{(u.risk_tier=='High').sum()}",None)])
     c1,c2=st.columns(2)
-    with c1: st.plotly_chart(px.bar(u.sort_values("hours_released_month",ascending=False),x="hours_released_month",y="use_case",orientation="h",color="status",title="Monthly hours released by use case"),use_container_width=True)
+    with c1: st.plotly_chart(px.bar(u.sort_values("hours_released_month",ascending=False),x="hours_released_month",y="use_case",orientation="h",color="status",title="Estimated monthly capacity released by AI use case"),use_container_width=True)
     with c2:
-        portfolio_scatter = px.scatter(u,x="adoption_pct",y="hours_released_month",size="annual_ai_cost_usd",color="risk_tier",hover_name="use_case",hover_data={"annual_ai_cost_usd":":$,.0f"},title="Adoption vs capacity released",labels={"annual_ai_cost_usd":"Annual AI run cost (USD)"})
+        portfolio_scatter = px.scatter(u,x="adoption_pct",y="hours_released_month",size="annual_ai_cost_usd",color="risk_tier",hover_name="use_case",hover_data={"annual_ai_cost_usd":":$,.0f"},title="AI use-case adoption compared with estimated capacity released",labels={"annual_ai_cost_usd":"Annual AI run cost (USD)"})
         st.plotly_chart(portfolio_scatter,use_container_width=True)
     st.dataframe(u,use_container_width=True,hide_index=True,column_config={"annualized_capacity_value_usd":st.column_config.NumberColumn("Annualised capacity value (USD)",format="$%.0f"),"annual_ai_cost_usd":st.column_config.NumberColumn("Annual AI run cost (USD)",format="$%.0f")})
     explain("Reading the AI portfolio charts","The bar chart ranks use cases by estimated hours released. The scatter compares adoption with released hours; bubble size shows annual cost and colour shows risk.","High adoption with low hours may still improve quality or risk. High hours with low adoption suggests unrealised potential. High-cost, high-risk cases need stronger evidence and controls.","Compare business value, output quality, risk, user experience and cost-to-serve—not hours alone.")
@@ -449,13 +465,13 @@ elif page=="Adoption & governance":
     explain("Start here: what this workspace tells you","Adoption is behaviour; governance is permission to scale responsibly. Frequent use does not prove safe or effective use, and a risk marked Controlled still needs evidence. Define approved tools, data boundaries, human review, escalation and periodic testing. This illustrative control register is not an audit or evidence of actual control effectiveness.","Use the chart-specific notes below to understand patterns and limitations.","Translate observations into a named owner, a measurable next step and a review date.")
     metric_row([("Power + regular users",f"{emp.ai_usage_segment.isin(['Power user','Regular']).mean()*100:.1f}%",None),("Training complete",f"{(emp.ai_training_status=='Completed').mean()*100:.1f}%",None),("Open risks",f"{(risks.status=='Open').sum()}",None),("High severity risks",f"{(risks.severity=='High').sum()}",None)])
     c1,c2=st.columns(2)
-    with c1: st.plotly_chart(px.histogram(emp,x="ai_usage_segment",color="business_unit",title="AI usage segments"),use_container_width=True)
-    with c2: st.plotly_chart(px.histogram(risks,x="severity",color="status",title="AI risk register by severity and status"),use_container_width=True)
+    with c1: st.plotly_chart(px.histogram(emp,x="ai_usage_segment",color="business_unit",title="Workforce distribution by AI usage frequency"),use_container_width=True)
+    with c2: st.plotly_chart(px.histogram(risks,x="severity",color="status",title="AI risk exposure by severity and control status"),use_container_width=True)
     st.markdown("#### AI governance register")
     st.dataframe(risks,use_container_width=True,hide_index=True)
     st.markdown("#### Adoption and capability gaps")
     gap=emp.groupby(["business_unit","ai_training_status"],as_index=False).size()
-    st.plotly_chart(px.bar(gap,x="business_unit",y="size",color="ai_training_status",title="Training status by business unit"),use_container_width=True)
+    st.plotly_chart(px.bar(gap,x="business_unit",y="size",color="ai_training_status",title="AI enablement completion by business unit"),use_container_width=True)
     st.caption("Governance fields illustrate the type of control evidence a CHRO should review.")
     explain("Reading adoption and risk distribution","The usage chart groups people by usage segment; the risk chart groups items by severity and status; the training chart compares completion by business unit.","A large occasional-user group may mean access without embedded habits. High-severity open risks need owners, due dates and interim controls.","Review adoption alongside business outcomes and risk alongside control evidence. Ask for control testing, not just a green status label.")
 
@@ -498,7 +514,7 @@ elif page=="Strategic scenario planning":
     fig=go.Figure()
     fig.add_trace(go.Bar(name="Released hours",x=["Monthly capacity"],y=[scenario_hours]))
     fig.add_trace(go.Bar(name="Redeployed hours",x=["Monthly capacity"],y=[redeployed_hours]))
-    fig.update_layout(barmode="group",title="Released vs redeployed capacity",yaxis_title="Hours per month")
+    fig.update_layout(barmode="group",title="Monthly capacity released compared with capacity redeployed",yaxis_title="Hours per month")
     st.plotly_chart(fig,use_container_width=True)
     explain("Released hours are not headcount","Released hours estimate time freed; redeployed hours are the portion assumed to be used for other work. FTE-equivalent capacity converts hours using a 160-hour planning month.","One FTE-equivalent is a capacity unit, not a person or position. Annualised capacity value is an assumed labour-value translation.","Specify whether capacity supports growth, service, backlog, quality or avoided hiring. Recognise cash savings only when a cost is removed or avoided and Finance confirms it.")
     st.markdown("#### CHRO interpretation")
@@ -548,11 +564,11 @@ elif page=="Workforce transformation":
     st.markdown("#### Role redesign and task composition")
     c1, c2 = st.columns(2)
     with c1:
-        st.plotly_chart(px.bar(role_view.head(15), x="transition_intensity", y="job_title", orientation="h", color="transition_pathway", title="Roles with highest modelled transition intensity"), use_container_width=True)
+        st.plotly_chart(px.bar(role_view.head(15), x="transition_intensity", y="job_title", orientation="h", color="transition_pathway", title="Role families with the highest modelled transition intensity"), use_container_width=True)
     with c2:
         task_mix = role_view[["automation", "augmentation", "human_led"]].mean().rename({"automation":"Automation","augmentation":"AI augmentation","human_led":"Human-led"}).reset_index()
         task_mix.columns = ["Task pathway", "Share"]
-        st.plotly_chart(px.pie(task_mix, names="Task pathway", values="Share", title="Illustrative enterprise task mix"), use_container_width=True)
+        st.plotly_chart(px.pie(task_mix, names="Task pathway", values="Share", title="Workforce task mix by future work pathway"), use_container_width=True)
     st.caption("Task potential is a modelled estimate based on role exposure and a common task library. It is not a prediction that a role or employee will be eliminated.")
     explain("Reading role transition and task composition","The role chart ranks job titles by transition intensity. The pie chart shows the average modelled split between automation, augmentation and human-led work.","A higher score means more task content may change; it does not mean a role disappears. Pathways are hypotheses, not decisions.","Run task workshops with employees and managers. Validate actual activities, quality standards, skills and controls before redesigning roles.")
     st.markdown("#### Role-level transition register")
@@ -584,7 +600,7 @@ elif page=="Workforce transformation":
     priority_skills = skills.groupby("skill", as_index=False).agg(
         demand=("demand_index", "mean"), supply=("supply_index", "mean"), gap=("gap_index", "mean")
     ).sort_values("gap", ascending=False)
-    st.plotly_chart(px.bar(priority_skills.head(10), x="gap", y="skill", orientation="h", title="Enterprise capability gaps to address during transition"), use_container_width=True)
+    st.plotly_chart(px.bar(priority_skills.head(10), x="gap", y="skill", orientation="h", title="Priority skills required for workforce transition"), use_container_width=True)
     st.warning("The cohort is a role-level planning estimate, not a list of people to select for action. Validate task maps with role owners, involve employees and managers, assess adjacent skills, and make all employment decisions through separate fair and lawful human processes.")
     export = role_view.copy()
     export["reskilling_participation_pct"] = participation
@@ -618,13 +634,13 @@ elif page=="Business & workforce planning":
     ])
     c1,c2=st.columns(2)
     with c1:
-        project_scatter = px.scatter(scoped_projects, x="utilisation_pct", y="monthly_revenue_usd", size="billable_headcount", color="business_unit", hover_name="project_id", title="Project revenue vs utilisation", labels={"monthly_revenue_usd":"Monthly revenue (USD)","utilisation_pct":"Delivery utilisation (%)"})
+        project_scatter = px.scatter(scoped_projects, x="utilisation_pct", y="monthly_revenue_usd", size="billable_headcount", color="business_unit", hover_name="project_id", title="Project revenue run rate compared with delivery utilisation", labels={"monthly_revenue_usd":"Monthly revenue (USD)","utilisation_pct":"Delivery utilisation (%)"})
         project_scatter.update_yaxes(tickprefix="$", tickformat="~s")
         st.plotly_chart(project_scatter, use_container_width=True)
     with c2:
         bu_economics=scoped_projects.groupby("business_unit",as_index=False).agg(revenue=("monthly_revenue_usd","sum"),cost=("monthly_delivery_cost_usd","sum"),fte=("billable_headcount","sum"))
         bu_economics["margin_pct"]=(bu_economics.revenue-bu_economics.cost)/bu_economics.revenue*100
-        st.plotly_chart(px.bar(bu_economics,x="business_unit",y="margin_pct",color="fte",title="Gross margin by business unit"),use_container_width=True)
+        st.plotly_chart(px.bar(bu_economics,x="business_unit",y="margin_pct",color="fte",title="Delivery gross margin by business unit"),use_container_width=True)
     explain("Reading project economics","The scatter compares project revenue with utilisation; larger bubbles mean more billable headcount. The margin chart compares revenue less delivery cost as a percentage of revenue.","High revenue with low utilisation or high utilisation with weak margin are prompts to investigate, not conclusions.","Review scope changes, staffing mix, subcontractor costs, pricing, project health and customer commitments with delivery and finance leaders.")
     st.markdown("#### Three-year operating scenario")
     c1,c2,c3=st.columns(3)
@@ -664,9 +680,9 @@ elif page=="Business & workforce planning":
     st.dataframe(projection,use_container_width=True,hide_index=True,column_config={"projected_monthly_revenue_usd":st.column_config.NumberColumn("Projected monthly revenue (USD)",format="$%.0f")})
     c1,c2=st.columns(2)
     with c1:
-        st.plotly_chart(px.line(projection,x="year",y=["delivery_demand_fte","net_capacity_requirement_fte","current_supply_plus_bench_fte"],markers=True,title="Demand vs available capacity"),use_container_width=True)
+        st.plotly_chart(px.line(projection,x="year",y=["delivery_demand_fte","net_capacity_requirement_fte","current_supply_plus_bench_fte"],markers=True,title="Three-year delivery demand compared with available workforce capacity"),use_container_width=True)
     with c2:
-        st.plotly_chart(px.bar(projection,x="year",y=["indicative_capacity_gap_fte","indicative_capacity_surplus_fte"],barmode="group",title="Indicative capacity gap / surplus"),use_container_width=True)
+        st.plotly_chart(px.bar(projection,x="year",y=["indicative_capacity_gap_fte","indicative_capacity_surplus_fte"],barmode="group",title="Projected workforce capacity gap or surplus"),use_container_width=True)
     explain("Interpreting the capacity projection","The line chart compares delivery demand, demand after modelled productivity and current supply plus bench. The gap/surplus chart compares requirement with assumed supply.","A gap suggests demand may exceed capacity; a surplus suggests the reverse. Neither is an automatic hiring or redundancy instruction. A nominal surplus can coexist with a shortage of a specific skill or location.","Validate pipeline, project dates, skill mix, redeployment readiness, attrition and sustainable utilisation before making workforce decisions.")
     st.markdown("#### Scenario comparison")
     scenarios=[
