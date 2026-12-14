@@ -8,6 +8,7 @@ WORKSPACES = [
     "Productivity & economics",
     "Adoption & governance",
     "Scenario simulator",
+    "Workforce transformation",
     "Data explorer",
 ]
 
