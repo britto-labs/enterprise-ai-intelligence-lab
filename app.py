@@ -95,6 +95,31 @@ def build_demo_data(seed=42):
             skill_rows.append({"department":dept,"skill":skill,"demand_index":demand,"supply_index":supply,"gap_index":max(0,demand-supply),"employees_assessed":len(subset)})
     skills=pd.DataFrame(skill_rows)
 
+
+    # Synthetic project economics and delivery capacity.
+    projects = []
+    client_segments = ["Enterprise", "Mid-market", "SMB", "Public sector"]
+    for i in range(1, 91):
+        bu = r.choice(units[:4])
+        revenue = r.randint(18, 220) * 100000
+        delivery_cost = revenue * r.uniform(0.58, 0.84)
+        billable = r.randint(4, 48)
+        utilisation = r.uniform(0.58, 0.91)
+        projects.append({
+            "project_id": f"PRJ{i:03d}", "business_unit": bu,
+            "client_segment": r.choice(client_segments),
+            "service_line": r.choice(["Application development", "Cloud & infrastructure", "Consulting", "Staffing", "Managed services", "RPO"]),
+            "monthly_revenue_inr": round(revenue),
+            "monthly_delivery_cost_inr": round(delivery_cost),
+            "billable_headcount": billable,
+            "utilisation_pct": round(utilisation * 100, 1),
+            "bench_fte": round(billable * (1 - utilisation), 1),
+            "delivery_demand_fte": round(billable * r.uniform(0.94, 1.22), 1),
+            "ai_enablement_pct": r.randint(15, 85),
+            "project_health": r.choice(["Green", "Green", "Amber", "Red"]),
+        })
+    projects = pd.DataFrame(projects)
+
     # Role task architecture: synthetic task mix for every role in the workforce.
     task_library = [
         ("Research and information synthesis", 0.78, 0.20),
@@ -129,9 +154,9 @@ def build_demo_data(seed=42):
     for i,n in enumerate(risk_names,1):
         risks.append({"risk_id":f"R{i:03d}","risk":n,"category":r.choice(["Privacy","Security","Fairness","Legal","Operational","IP"]), "severity":r.choice(["High","Medium","Low"]),"status":r.choice(["Open","Mitigation in progress","Controlled","Accepted"]),"owner":r.choice(["CISO","CHRO","Legal","IT","Business owner"]),"review_date":date.today().isoformat(),"human_oversight":r.choice(["Defined","Partial","Missing"]),"approved_tools_only":r.choice(["Yes","No"])})
     risks=pd.DataFrame(risks)
-    return employees,trend,usecases,reqs,hr_ops,skills,risks,role_tasks
+    return employees,trend,usecases,reqs,hr_ops,skills,risks,role_tasks,projects
 
-employees,trend,usecases,reqs,hr_ops,skills,risks,role_tasks=build_demo_data()
+employees,trend,usecases,reqs,hr_ops,skills,risks,role_tasks,projects=build_demo_data()
 with st.sidebar:
     st.header("Organisation filters")
     unit_opts=["All"]+sorted(employees.business_unit.unique())
@@ -141,7 +166,7 @@ with st.sidebar:
     level_opts=["All"]+sorted(employees.level.unique())
     level=st.selectbox("Seniority",level_opts)
     st.divider()
-    page=st.radio("CHRO workspaces",["Executive scorecard","Workforce intelligence","Talent acquisition","HR operations","Productivity & economics","Adoption & governance","Scenario simulator","Workforce transformation","Data explorer"])
+    page=st.radio("CHRO workspaces",["Executive scorecard","Workforce intelligence","Talent acquisition","HR operations","Productivity & economics","Adoption & governance","Scenario simulator","Workforce transformation","Business & workforce planning","Data explorer"])
     st.caption("Synthetic demo dataset · 1,200 employee records · reproducible seed")
 
 emp=employees.copy()
@@ -361,10 +386,99 @@ elif page=="Workforce transformation":
     export["exposure_threshold_pct"] = exposure_threshold
     st.download_button("Download role transition model", export.to_csv(index=False).encode("utf-8"), "role_transition_model.csv", "text/csv")
 
+
+elif page=="Business & workforce planning":
+    st.subheader("Business and workforce planning engine")
+    st.write("Connect synthetic project economics, delivery capacity, utilisation, AI productivity and workforce demand in a three-year planning model. Every value is simulated, not a company forecast.")
+    scoped_projects = projects if unit == "All" else projects[projects.business_unit == unit]
+    monthly_revenue = float(scoped_projects.monthly_revenue_inr.sum())
+    monthly_cost = float(scoped_projects.monthly_delivery_cost_inr.sum())
+    billable_fte = float(scoped_projects.billable_headcount.sum())
+    utilisation = float((scoped_projects.billable_headcount * scoped_projects.utilisation_pct).sum() / max(1, billable_fte))
+    gross_margin = (monthly_revenue - monthly_cost) / max(1, monthly_revenue) * 100
+    bench_fte = float(scoped_projects.bench_fte.sum())
+    metric_row([
+        ("Projects modelled", f"{len(scoped_projects):,}", None),
+        ("Monthly revenue", f"₹{monthly_revenue/100000:.1f}L", "Synthetic run rate"),
+        ("Gross margin", f"{gross_margin:.1f}%", "Project portfolio"),
+        ("Delivery utilisation", f"{utilisation:.1f}%", "Weighted by billable FTE"),
+    ])
+    metric_row([
+        ("Billable workforce", f"{billable_fte:,.0f} FTE", None),
+        ("Modelled bench", f"{bench_fte:,.1f} FTE", "Capacity not currently utilised"),
+        ("Demand requirement", f"{scoped_projects.delivery_demand_fte.sum():,.1f} FTE", "Current delivery demand"),
+        ("Monthly delivery cost", f"₹{monthly_cost/100000:.1f}L", None),
+    ])
+    c1,c2=st.columns(2)
+    with c1:
+        st.plotly_chart(px.scatter(scoped_projects, x="utilisation_pct", y="monthly_revenue_inr", size="billable_headcount", color="business_unit", hover_name="project_id", title="Project revenue vs utilisation"), use_container_width=True)
+    with c2:
+        bu_economics=scoped_projects.groupby("business_unit",as_index=False).agg(revenue=("monthly_revenue_inr","sum"),cost=("monthly_delivery_cost_inr","sum"),fte=("billable_headcount","sum"))
+        bu_economics["margin_pct"]=(bu_economics.revenue-bu_economics.cost)/bu_economics.revenue*100
+        st.plotly_chart(px.bar(bu_economics,x="business_unit",y="margin_pct",color="fte",title="Gross margin by business unit"),use_container_width=True)
+    st.markdown("#### Three-year operating scenario")
+    c1,c2,c3=st.columns(3)
+    with c1:
+        annual_growth=st.slider("Annual revenue growth assumption",0,30,12,1,key="bp_growth")
+        horizon=st.selectbox("Projection horizon",["12 months","24 months","36 months"],index=2,key="bp_horizon")
+    with c2:
+        productivity_gain=st.slider("AI productivity improvement on delivery effort",0,30,10,1,key="bp_productivity")
+        realisation=st.slider("Productivity value realised through demand",0,100,60,5,key="bp_realisation")
+    with c3:
+        redeployment_rate=st.slider("Released capacity redeployed",0,100,70,5,key="bp_redeploy")
+        hiring_buffer=st.slider("Additional capacity buffer",0,20,8,1,key="bp_buffer")
+    years=int(horizon.split()[0])//12
+    base_effort_fte=float(scoped_projects.delivery_demand_fte.sum())
+    rows=[]
+    for year in range(1,years+1):
+        rev=monthly_revenue*((1+annual_growth/100)**year)
+        demand_fte=base_effort_fte*((1+annual_growth/100)**year)
+        productivity_fte=demand_fte*(productivity_gain/100)*(realisation/100)
+        redeployed=productivity_fte*(redeployment_rate/100)
+        net_demand=max(0,demand_fte-redeployed)
+        required=net_demand*(1+hiring_buffer/100)
+        available=billable_fte+bench_fte
+        gap=max(0,required-available)
+        surplus=max(0,available-required)
+        rows.append({
+            "year":year,"projected_monthly_revenue_inr":round(rev),
+            "delivery_demand_fte":round(demand_fte,1),
+            "modelled_productivity_capacity_fte":round(productivity_fte,1),
+            "redeployed_capacity_fte":round(redeployed,1),
+            "net_capacity_requirement_fte":round(required,1),
+            "current_supply_plus_bench_fte":round(available,1),
+            "indicative_capacity_gap_fte":round(gap,1),
+            "indicative_capacity_surplus_fte":round(surplus,1),
+        })
+    projection=pd.DataFrame(rows)
+    st.dataframe(projection,use_container_width=True,hide_index=True)
+    c1,c2=st.columns(2)
+    with c1:
+        st.plotly_chart(px.line(projection,x="year",y=["delivery_demand_fte","net_capacity_requirement_fte","current_supply_plus_bench_fte"],markers=True,title="Demand vs available capacity"),use_container_width=True)
+    with c2:
+        st.plotly_chart(px.bar(projection,x="year",y=["indicative_capacity_gap_fte","indicative_capacity_surplus_fte"],barmode="group",title="Indicative capacity gap / surplus"),use_container_width=True)
+    st.markdown("#### Scenario comparison")
+    scenarios=[
+        ("Base", 5, 0, 0.0),
+        ("Moderate AI", 12, 8, 0.55),
+        ("Accelerated AI", 20, 18, 0.75),
+    ]
+    compare=[]
+    for name,growth,productivity,redeploy in scenarios:
+        final_demand=base_effort_fte*((1+growth/100)**years)
+        capacity_saved=final_demand*(productivity/100)*redeploy
+        requirement=max(0,final_demand-capacity_saved)*(1+hiring_buffer/100)
+        compare.append({"scenario":name,"annual_growth_pct":growth,"productivity_gain_pct":productivity,"redeployment_assumption_pct":round(redeploy*100),"year_"+str(years)+"_capacity_requirement_fte":round(requirement,1),"capacity_gap_vs_current_fte":round(max(0,requirement-billable_fte-bench_fte),1)})
+    compare_df=pd.DataFrame(compare)
+    st.dataframe(compare_df,use_container_width=True,hide_index=True)
+    st.download_button("Download three-year workforce plan",projection.to_csv(index=False).encode("utf-8"),"three_year_workforce_plan.csv","text/csv")
+    st.download_button("Download scenario comparison",compare_df.to_csv(index=False).encode("utf-8"),"workforce_scenario_comparison.csv","text/csv")
+    st.warning("This is a simplified capacity-planning model. Revenue growth is used as a proxy for delivery demand; role mix, project duration, pricing, contract terms, attrition, skills, location, ramp time and cash costs are not yet modelled in this version. A capacity gap is not automatically a hiring approval, and a surplus is not a redundancy recommendation.")
+
 else:
     st.subheader("Synthetic data explorer")
     st.write("Download and inspect the complete simulated company datasets. No external system connections are required or expected for this demonstration.")
-    datasets={"employees":employees,"ai_adoption_trend":trend,"ai_use_cases":usecases,"requisitions":reqs,"hr_operations":hr_ops,"skills_gap":skills,"ai_risk_register":risks,"role_task_architecture":role_tasks}
+    datasets={"employees":employees,"ai_adoption_trend":trend,"ai_use_cases":usecases,"requisitions":reqs,"hr_operations":hr_ops,"skills_gap":skills,"ai_risk_register":risks,"role_task_architecture":role_tasks,"projects":projects}
     for name,df in datasets.items():
         with st.expander(f"{name} · {len(df):,} rows"):
             st.dataframe(df.head(250),use_container_width=True,hide_index=True)
