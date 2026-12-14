@@ -236,7 +236,7 @@ with st.sidebar:
     level_opts=["All"]+sorted(employees.level.unique())
     level=st.selectbox("Seniority",level_opts)
     st.divider()
-    page=st.radio("CHRO workspaces",["Executive scorecard","Workforce intelligence","Talent acquisition","HR operations","Productivity & economics","Adoption & governance","Strategic scenario planning","Workforce transformation","Business & workforce planning","Data architecture"])
+    page=st.radio("CHRO workspaces",["Executive scorecard","Enterprise value realisation","Workforce intelligence","Talent acquisition","HR operations","Productivity & economics","Adoption & governance","Strategic scenario planning","Workforce transformation","Business & workforce planning","Data architecture"])
     st.caption("Enterprise planning dataset · 1,200 workforce records · reproducible model version")
 
 emp=employees.copy()
@@ -332,6 +332,21 @@ if page=="Executive scorecard":
     roi=(annual_value-spend)/spend*100 if spend else 0
     metric_row([("Employees in scope",f"{headcount:,}",None),("Active AI users",f"{active:.1f}%","Power + regular"),("AI training completed",f"{training:.1f}%",None),("Average task exposure",f"{exposure:.1f}%","Not job-loss risk")])
     metric_row([("Hours released / month",f"{monthly_hours:,.0f}",None),("Annualised capacity value",f"${annual_value:,.0f}","Modelled capacity value"),("AI portfolio spend",f"${spend:,.0f}","Annual run cost"),("Indicative net value ratio",f"{roi:.0f}%","Not audited financial ROI")])
+
+    # Business economics bridge: project portfolio and workforce cost are synthetic,
+    # separately modelled populations; display them as planning indicators, not audited ratios.
+    scoped_projects_score = projects if unit == "All" else projects[projects.business_unit == unit]
+    project_revenue_monthly = float(scoped_projects_score.monthly_revenue_usd.sum())
+    project_gross_profit_monthly = float((scoped_projects_score.monthly_revenue_usd - scoped_projects_score.monthly_delivery_cost_usd).sum())
+    project_billable_fte = float(scoped_projects_score.billable_headcount.sum())
+    payroll_run_rate = float(emp.annual_salary_usd.sum())
+    metric_row([
+        ("Annual salary run-rate", f"${payroll_run_rate:,.0f}", "Base salary only"),
+        ("Project revenue / month", f"${project_revenue_monthly:,.0f}", "Synthetic portfolio"),
+        ("Project gross margin", f"{project_gross_profit_monthly / max(1, project_revenue_monthly) * 100:.1f}%", "Before overheads"),
+        ("Gross profit / project FTE", f"${project_gross_profit_monthly / max(1, project_billable_fte):,.0f}", "Monthly proxy"),
+    ])
+    st.caption("Business economics indicators are drawn from separate synthetic workforce and project populations. Do not divide or reconcile them as a company P&L without matched employee-to-project allocation, full loaded labour cost and Finance-approved source data.")
     c1,c2=st.columns(2)
     with c1: st.plotly_chart(px.line(trend,x="month",y=["active_users_pct","training_completion_pct"],markers=True,title="AI adoption and workforce enablement trend",labels={"value":"Percent","month":"Month","variable":"Measure"}),use_container_width=True)
     with c2: st.plotly_chart(px.bar(emp.groupby("business_unit",as_index=False).agg(headcount=("employee_id","count"),exposure=("ai_task_exposure_pct","mean")),x="business_unit",y="headcount",color="exposure",title="Workforce composition by business unit and task exposure"),use_container_width=True)
@@ -405,6 +420,122 @@ if page=="Executive scorecard":
     st.download_button("Download CHRO executive narrative", "\n".join(report), "chro_executive_narrative.md", "text/markdown")
     st.caption("Scope note: workforce metrics follow business unit, location and seniority filters. Skill priorities reflect departments represented in that workforce scope (department-level index, not location- or seniority-specific). Recruitment and project economics follow business unit only. AI portfolio, risk register and HR operations figures are enterprise-wide.")
     st.caption("This narrative is rules-based and derived from illustrative dataset and current filters. It is not an AI-generated opinion, actual company report or forecast.")
+
+elif page=="Enterprise value realisation":
+    st.subheader("Enterprise value realisation")
+    explain(
+        "Start here: turn people strategy into economic evidence",
+        "This workspace connects talent, learning, HR operations, workforce deployment and AI-enabled productivity to distinct business-value categories. It is an illustrative value model, not a record of actual savings.",
+        "Capacity value, cost avoidance, revenue protection and incremental gross profit are different benefit types. They must not be added together or booked as savings without a baseline, attribution and Finance approval.",
+        "Select a small number of initiatives, assign a business owner and Finance partner, then replace every illustrative assumption with validated operating and financial evidence.",
+        "The current dataset is synthetic. All initiative outputs below are planning estimates and have no Finance-validated or realised status."
+    )
+
+    scoped_projects_value = projects if unit == "All" else projects[projects.business_unit == unit]
+    annual_salary_scope = float(emp.annual_salary_usd.sum())
+    monthly_revenue_scope = float(scoped_projects_value.monthly_revenue_usd.sum())
+    monthly_delivery_cost_scope = float(scoped_projects_value.monthly_delivery_cost_usd.sum())
+    monthly_gross_profit_scope = monthly_revenue_scope - monthly_delivery_cost_scope
+    billable_fte_scope = float(scoped_projects_value.billable_headcount.sum())
+    bench_fte_scope = float(scoped_projects_value.bench_fte.sum())
+    project_margin_scope = monthly_gross_profit_scope / max(1.0, monthly_revenue_scope)
+    gross_profit_per_fte = monthly_gross_profit_scope / max(1.0, billable_fte_scope)
+    open_reqs_value = unit_reqs[unit_reqs.status == "Open"]
+    avg_open_days_value = float(open_reqs_value.days_open.mean()) if len(open_reqs_value) else 0.0
+    hr_monthly_cases = float(hr_ops.monthly_cases.sum())
+    hr_hours_saved_month = float((hr_ops.monthly_cases * (hr_ops.baseline_hours_per_case - hr_ops.current_hours_per_case).clip(lower=0)).sum())
+    ai_capacity_annual = float(usecases.annualized_capacity_value_usd.sum())
+    ai_run_cost_annual = float(usecases.annual_ai_cost_usd.sum())
+
+    st.markdown("#### Enterprise people economics")
+    metric_row([
+        ("Annual salary run-rate", f"${annual_salary_scope:,.0f}", "Base salary; excludes on-costs"),
+        ("Monthly project revenue", f"${monthly_revenue_scope:,.0f}", "Synthetic project portfolio"),
+        ("Monthly project gross profit", f"${monthly_gross_profit_scope:,.0f}", "Before overheads"),
+        ("Project gross margin", f"{project_margin_scope*100:.1f}%", "Synthetic portfolio"),
+    ])
+    metric_row([
+        ("Project billable FTE", f"{billable_fte_scope:,.0f}", "Project records"),
+        ("Modelled bench", f"{bench_fte_scope:,.1f} FTE", "Not necessarily deployable"),
+        ("Gross profit / billable FTE", f"${gross_profit_per_fte:,.0f}", "Monthly proxy"),
+        ("Open requisitions", f"{len(open_reqs_value):,}", f"Average age {avg_open_days_value:.0f} days"),
+    ])
+    st.caption("Salary run-rate and project economics are separate synthetic populations. The dashboard does not currently map employee-level compensation to project assignments; therefore it does not claim a labour-cost ratio, audited revenue per employee or company-wide workforce ROI.")
+
+    st.markdown("#### Value model assumptions")
+    st.write("Use these controls to stress-test potential value. They are scenario assumptions, not measured outcomes.")
+    a1, a2, a3 = st.columns(3)
+    with a1:
+        hiring_days_recovered = st.slider("Critical vacancy days recovered", 0, 45, 10, 5, key="ev_hiring_days")
+        vacancy_value_per_day = st.number_input("Illustrative gross contribution per vacancy-day (USD)", min_value=0, max_value=10000, value=300, step=50, key="ev_vacancy_value")
+    with a2:
+        learning_cohort_pct = st.slider("Workforce participating in targeted reskilling", 0, 40, 10, 5, key="ev_learning_cohort")
+        learning_deployment_pct = st.slider("Reskilled cohort deployed to productive work", 0, 100, 60, 5, key="ev_learning_deploy")
+    with a3:
+        bench_uplift_pct = st.slider("Share of modelled bench deployed", 0, 100, 25, 5, key="ev_bench_deploy")
+        value_realisation_pct = st.slider("Value realisation assumption", 0, 100, 50, 5, key="ev_realisation")
+    b1, b2 = st.columns(2)
+    with b1:
+        implementation_investment = st.number_input("One-time transformation investment (USD)", min_value=0, max_value=10000000, value=150000, step=10000, key="ev_implementation")
+    with b2:
+        annual_programme_run_cost = st.number_input("Annual programme / technology run cost (USD)", min_value=0, max_value=10000000, value=90000, step=5000, key="ev_run_cost")
+
+    # Initiative values are deliberately kept in separate benefit categories.
+    # The realisation control is a scenario haircut, not evidence of realised benefit.
+    hr_capacity_value = hr_hours_saved_month * 12 * 45 * (value_realisation_pct / 100)
+    ai_capacity_value = ai_capacity_annual * (value_realisation_pct / 100)
+    learning_people = len(emp) * learning_cohort_pct / 100
+    learning_deployed_people = learning_people * learning_deployment_pct / 100
+    learning_capacity_value = learning_deployed_people * 12000 * (value_realisation_pct / 100)
+    bench_gross_profit = bench_fte_scope * gross_profit_per_fte * 12 * (bench_uplift_pct / 100) * (value_realisation_pct / 100)
+    vacancy_revenue_protected = len(open_reqs_value) * hiring_days_recovered * vacancy_value_per_day * (value_realisation_pct / 100)
+    retention_cost_avoidance = len(emp) * 0.02 * (annual_salary_scope / max(1, len(emp))) * 0.35 * (value_realisation_pct / 100)
+
+    initiatives = pd.DataFrame([
+        {"Initiative":"Critical-role hiring acceleration","Accountable function":"Talent Acquisition + business leaders","Benefit category":"Revenue protection","Illustrative gross benefit (USD)":round(vacancy_revenue_protected),"Evidence status":"Synthetic scenario estimate"},
+        {"Initiative":"Targeted reskilling and internal deployment","Accountable function":"L&D + Workforce Planning","Benefit category":"Redeployed capacity value","Illustrative gross benefit (USD)":round(learning_capacity_value),"Evidence status":"Synthetic scenario estimate"},
+        {"Initiative":"HR service redesign and automation","Accountable function":"HR Operations","Benefit category":"Capacity value","Illustrative gross benefit (USD)":round(hr_capacity_value),"Evidence status":"Synthetic scenario estimate"},
+        {"Initiative":"AI-enabled workflow productivity","Accountable function":"Business owners + Technology","Benefit category":"Capacity value","Illustrative gross benefit (USD)":round(ai_capacity_value),"Evidence status":"Synthetic scenario estimate"},
+        {"Initiative":"Bench-to-billable deployment","Accountable function":"Delivery + Workforce Planning","Benefit category":"Incremental gross profit potential","Illustrative gross benefit (USD)":round(bench_gross_profit),"Evidence status":"Synthetic scenario estimate"},
+        {"Initiative":"Critical talent retention","Accountable function":"HRBP + business leaders","Benefit category":"Cost avoidance potential","Illustrative gross benefit (USD)":round(retention_cost_avoidance),"Evidence status":"Synthetic scenario estimate"},
+    ])
+    total_modelled_benefit = float(initiatives["Illustrative gross benefit (USD)"].sum())
+    total_cost = float(implementation_investment + annual_programme_run_cost)
+    modelled_net_opportunity = total_modelled_benefit - total_cost
+    st.markdown("#### Value opportunity portfolio")
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Illustrative gross opportunity", f"${total_modelled_benefit:,.0f}")
+    m2.metric("Investment + annual run cost", f"${total_cost:,.0f}")
+    m3.metric("Indicative net opportunity", f"${modelled_net_opportunity:,.0f}")
+    m4.metric("Value realisation assumption", f"{value_realisation_pct}%")
+    st.caption("Net opportunity is a scenario arithmetic result, not net savings or ROI. Benefit categories may overlap—for example, redeployment and bench deployment—and must not be summed into a business case until double counting is removed.")
+    st.dataframe(initiatives, use_container_width=True, hide_index=True, column_config={"Illustrative gross benefit (USD)":st.column_config.NumberColumn("Illustrative gross benefit (USD)", format="$%0.0f")})
+    st.download_button("Download initiative value model", initiatives.to_csv(index=False).encode("utf-8"), "initiative_value_model_synthetic.csv", "text/csv")
+
+    st.markdown("#### Value composition and evidence discipline")
+    value_chart = px.bar(initiatives, x="Initiative", y="Illustrative gross benefit (USD)", color="Benefit category", title="Illustrative value opportunity by people initiative", hover_data=["Accountable function", "Evidence status"])
+    value_chart.update_layout(xaxis_tickangle=-25, yaxis_tickprefix="$", yaxis_tickformat="~s")
+    st.plotly_chart(value_chart, use_container_width=True)
+    evidence = pd.DataFrame([
+        {"Evidence stage":"Estimated","Definition":"Model or scenario assumption","Required proof":"Documented assumptions and calculation owner","Permitted financial claim":"Potential / illustrative value"},
+        {"Evidence stage":"Measured","Definition":"Observed against a comparable baseline","Required proof":"Source-system records, period, denominator and quality guardrails","Permitted financial claim":"Measured operational benefit"},
+        {"Evidence stage":"Finance-validated","Definition":"Attributable benefit approved by Finance","Required proof":"Baseline, counterfactual, full cost, attribution and approval evidence","Permitted financial claim":"Approved benefit / savings category"},
+        {"Evidence stage":"Realised","Definition":"Benefit reflected in actual financial or operating result","Required proof":"GL, payroll, invoice, budget or revenue evidence and owner sign-off","Permitted financial claim":"Realised cash / cost / revenue outcome"},
+    ])
+    st.dataframe(evidence, use_container_width=True, hide_index=True)
+    st.markdown("#### Function-to-business outcome map")
+    outcome_map = pd.DataFrame([
+        {"HR / people function":"Talent Acquisition","Operational outcome":"Critical roles filled; faster deployment","Potential business outcome":"Revenue protected; vacancy and agency cost reduced","Core proof":"ATS stage dates + project start dates + Finance-approved vacancy model"},
+        {"HR / people function":"Learning & Development","Operational outcome":"Demonstrated proficiency; time to competence","Potential business outcome":"Internal skill fill; lower external hiring; improved delivery margin","Core proof":"LMS assessment + skills profile + project assignment + delivery results"},
+        {"HR / people function":"HR Operations","Operational outcome":"Lower cycle time; fewer repeat contacts","Potential business outcome":"Lower cost-to-serve; more HR capacity for strategic work","Core proof":"Case telemetry + loaded cost rates + quality and satisfaction"},
+        {"HR / people function":"HR Business Partners","Operational outcome":"Retention, workforce mix and manager effectiveness","Potential business outcome":"Lower replacement cost; workforce productivity and continuity","Core proof":"HRIS events + payroll + business outcome cohorts"},
+        {"HR / people function":"Total Rewards","Operational outcome":"Pay equity, compensation mix and benefit utilisation","Potential business outcome":"Compensation cost efficiency; retention and talent attraction","Core proof":"Payroll + market data + retention + approved reward scenarios"},
+        {"HR / people function":"Workforce Planning","Operational outcome":"Demand-supply match; internal mobility; bench deployment","Potential business outcome":"Lower contractor spend; reduced bench; faster revenue delivery","Core proof":"Skills inventory + project demand + assignment + finance actuals"},
+    ])
+    st.dataframe(outcome_map, use_container_width=True, hide_index=True)
+    st.markdown("#### Finance-grade benefit record: minimum evidence")
+    st.markdown("- **Baseline:** agreed starting value, population, period and source system.\n- **Intervention:** what changed, when, where and for whom.\n- **Outcome:** measured post-intervention result using a comparable denominator and quality measure.\n- **Attribution:** how the initiative's contribution is separated from demand, pricing, mix, market or other changes.\n- **Full cost:** implementation, people time, licences, integration, support and ongoing operating cost.\n- **Approval:** named business owner, metric owner and Finance approver with evidence reference and review date.")
+    st.warning("No initiative in this synthetic model is measured, Finance-validated or realised. Replace scenario inputs with company data and attach evidence before presenting any benefit as actual business impact.")
 
 elif page=="Workforce intelligence":
     st.subheader("Workforce, roles, skills and transition")
