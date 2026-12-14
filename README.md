@@ -17,6 +17,19 @@ This is not a public AI market dashboard. It is an organisational decision-suppo
 9. **Business & workforce planning** — inspect synthetic project economics, utilisation, delivery demand, AI productivity, capacity gaps and three-year scenarios.
 10. **Data explorer** — inspect and download every synthetic source dataset as CSV.
 
+## Guided leadership interpretation
+
+The dashboard is designed to be presented to mixed-experience executive audiences, not just analysts:
+- Plain-English workspace introductions explain the purpose of each view.
+- Metric help tooltips define key measures and warn against common misinterpretations.
+- Chart-level commentary explains what patterns may mean and what leaders should investigate.
+- The Executive scorecard generates a filter-aware, rules-based CHRO narrative with five priority signals, recommended actions, a 30–60–90 day agenda, leadership decisions and a meeting talk track.
+- The CHRO narrative can be downloaded as a Markdown briefing.
+- A plain-language glossary explains AI, workforce, finance and operating-model terminology.
+- Scope notes distinguish workforce filters from enterprise-wide AI portfolio, risk and HR operations data.
+
+The executive narrative is deterministic and based on the displayed synthetic data. It is not a generative-AI opinion or an actual company report.
+
 ## Demonstration organisation and data
 
 The app generates a reproducible synthetic organisation with:
@@ -70,14 +83,12 @@ The sample organisation is designed to be internally coherent and reproducible. 
 
 The simulation is a demonstration and decision-support sandbox, not a forecast, benchmark, audited business case or basis for individual employment decisions. Every metric should be read with its assumptions and limitations.
 
-## Simulation roadmap
+## Next product enhancements
 
-- Expand the synthetic organisation to include project delivery, utilisation, revenue, client profitability and contingent workforce economics.
-- Add baseline / moderate / accelerated AI transformation scenarios.
-- Expand role-family task decomposition, adjacent-skill pathways and redeployment planning.
-- Add talent supply-demand planning, hiring demand scenarios and recruiter capacity modelling.
-- Add a multi-year transformation investment model separating run cost, implementation cost, capacity value, cost avoidance and realised savings.
-- Add scenario comparison and exportable CHRO board packs.
+- Add a fuller multi-year investment model separating implementation cost, run cost, capacity value, cost avoidance and realised savings.
+- Expand client profitability and contingent workforce economics, with more detailed project timing and skill/location matching.
+- Add richer talent supply-demand and recruiter capacity scenarios.
+- Add an exportable, print-ready executive board pack with visual summaries and assumption notes.
 
 ## Licence
 
