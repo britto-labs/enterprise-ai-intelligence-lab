@@ -227,6 +227,21 @@ METRIC_HELP = {
 "Demand requirement":"Modelled FTE requirement attached to project records, not an approved hiring plan.",
 "Monthly delivery cost":"Synthetic monthly delivery cost for projects in scope."
 }
+METRIC_HELP.update({
+    "Use cases":"Number of synthetic AI workflows included in the portfolio.",
+    "In production":"Count of use cases labelled In production. Production status does not prove value or control effectiveness.",
+    "Open risks":"Count of simulated risks marked Open. Review owner, severity, due date and interim safeguards.",
+    "High severity risks":"Count of simulated risks rated High. Prioritise assessment and documented mitigation.",
+    "High-exposure employees":"Employees in the selected scope whose synthetic task exposure is 70% or higher; not an employment action list.",
+    "Reskilling cohort":"Modelled number of employees assumed to participate in reskilling under the selected scenario.",
+    "Training investment":"Illustrative programme cost based on cohort size multiplied by the assumed investment per employee.",
+    "Capacity redeployed":"Share of estimated released hours assumed to be used for other productive work.",
+    "FTE-equivalent capacity":"Monthly hours divided by 160. A capacity conversion, not a count of people or jobs.",
+    "Employees in transition roles":"Synthetic workforce represented in roles above the selected task-exposure threshold.",
+    "Potential redeployment cohort":"Scenario estimate based on reskilling participation multiplied by the assumed redeployment rate.",
+    "Current AI proficiency":"Average illustrative 1–5 proficiency score for the selected transition cohort.",
+    "In production":"Count of use cases labelled In production; status alone does not prove business impact.",
+})
 def explain(title, plain, interpretation, action, limit=None):
     st.markdown(f"#### {title}")
     st.markdown(f"**In plain English:** {plain}")
@@ -263,8 +278,9 @@ if page=="Executive scorecard":
     high_exposure = int((emp.ai_task_exposure_pct >= 70).sum())
     high_exposure_pct = float((emp.ai_task_exposure_pct >= 70).mean() * 100) if len(emp) else 0.0
     training_usage_gap = training - active
-    skill_rank = skills.groupby("skill", as_index=False).agg(gap=("gap_index", "mean")).sort_values("gap", ascending=False)
-    top_skill = skill_rank.iloc[0]
+    scoped_skills = skills[skills.department.isin(emp.department.unique())]
+    skill_rank = scoped_skills.groupby("skill", as_index=False).agg(gap=("gap_index", "mean")).sort_values("gap", ascending=False)
+    top_skill = skill_rank.iloc[0] if len(skill_rank) else pd.Series({"skill": "No skill data", "gap": 0})
     open_high_risks = int(((risks.severity == "High") & (risks.status == "Open")).sum())
     missing_oversight = int((risks.human_oversight == "Missing").sum())
     open_reqs = unit_reqs[unit_reqs.status == "Open"]
