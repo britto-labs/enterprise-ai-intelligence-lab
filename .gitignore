@@ -3,3 +3,13 @@ __pycache__/
 .env
 .streamlit/secrets.toml
 *.pyc
+
+# Local pilot secrets and authenticated browser state
+.env.*
+!.env.example
+.secrets/
+.playwright/
+playwright/.auth/
+storage-state*.json
+auth-state*.json
+node_modules/
